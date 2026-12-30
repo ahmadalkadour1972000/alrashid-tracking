@@ -6,23 +6,48 @@
     <meta charset="UTF-8">
     <title>تتبع حالة الجهاز - الرشيد للصيانة</title>
     <style>
-        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f4f4f9; }
-        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
-        h1 { color: #2c3e50; }
-        .status { font-size: 1.2em; color: #27ae60; font-weight: bold; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+        h1 { color: #1a73e8; margin-bottom: 10px; }
+        .info { margin: 15px 0; font-size: 16px; color: #333; }
+        .label { font-weight: bold; color: #555; }
+        .status-badge { background: #e8f0fe; color: #1a73e8; padding: 5px 15px; border-radius: 20px; font-weight: bold; display: inline-block; margin-top: 10px; }
     </style>
 </head>
 <body>
     <div class="card">
         <h1>الرشيد للصيانة</h1>
-        <p>جاري تحميل بيانات جهازك...</p>
-        <div id="details"></div>
+        <p>مرحباً بك، إليك تفاصيل جهازك:</p>
+        <div id="content">جاري تحميل البيانات...</div>
     </div>
+
     <script>
-        // هذا السكربت سيقرأ الرمز من الرابط ويعرض البيانات
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
-        document.getElementById('details').innerHTML = `<p>رمز التتبع: <b>${token}</b></p><p>الحالة: قيد المعالجة (بيانات تجريبية)</p>`;
+        // دالة لفك التشفير وعرض البيانات
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            const data = params.get('data');
+            if (data) {
+                try {
+                    // فك تشفير Base64 ثم تحويلها من JSON
+                    const decodedData = JSON.parse(atob(decodeURIComponent(data)));
+                    
+                    let html = `
+                        <div class="info"><span class="label">الزبون:</span> ${decodedData.name}</div>
+                        <div class="info"><span class="label">الجهاز:</span> ${decodedData.device}</div>
+                        <div class="info"><span class="label">العطل:</span> ${decodedData.fault}</div>
+                        <div class="info"><span class="label">التكلفة:</span> ${decodedData.cost} ليرة</div>
+                        <div class="info"><span class="label">المتبقي:</span> ${decodedData.remaining} ليرة</div>
+                        <div class="status-badge">${decodedData.status}</div>
+                    `;
+                    document.getElementById('content').innerHTML = html;
+                } catch (e) {
+                    document.getElementById('content').innerHTML = "<p style='color:red'>الرابط غير صالح أو تالف.</p>";
+                }
+            } else {
+                document.getElementById('content').innerHTML = "<p>لا توجد بيانات للعرض.</p>";
+            }
+        }
+        getQueryParams();
     </script>
 </body>
 </html>
