@@ -282,7 +282,9 @@
           }
 
           const encodedToken = encodeURIComponent(token.trim());
-          const url = `${cleanUrl}/rest/v1/repair_orders?tracking_token=eq.${encodedToken}&select=*&_ts=${Date.now()}`;
+          // ملاحظة: PostgREST يفسّر أي باراميتر غير معروف كفلتر عمود ويعيد HTTP 400،
+          // لذلك نعتمد على cache: "no-store" لمنع الكاش بدون إضافة _ts
+          const url = `${cleanUrl}/rest/v1/repair_orders?tracking_token=eq.${encodedToken}&select=*`;
 
           const response = await fetch(url, {
             method: "GET",
