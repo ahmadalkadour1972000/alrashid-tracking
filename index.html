@@ -1,5 +1,5 @@
 # alrashid-tracking
-نظام تتبع أجهزة محل الرشيد للصيانة<!DOCTYPE html>
+نظام تتبع أجهزة محل الرشيد للصيانة
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -111,6 +111,13 @@
       animation: spin 1s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .update-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #10B981; color: white; padding: 12px 24px; border-radius: 50px;
+      font-weight: 700; box-shadow: 0 10px 30px rgba(16,185,129,0.4);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); z-index: 100;
+    }
+    .update-toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -124,9 +131,11 @@
       <div class="loading-spinner"></div>
     </div>
   </main>
+  <div id="toast" class="update-toast">✅ تم تحديث الحالة بنجاح</div>
 
   <script>
-    // ⚠️ هام: استبدل القيم أدناه بمفاتيحك الحقيقية من Supabase Settings > API Keys
+    // ⚠️ هام جداً: استبدل القيم أدناه بمفاتيحك الحقيقية من Supabase Settings > API Keys
+    // تأكد من إزالة الشرطة المائلة (/) من نهاية الرابط
     const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE"; 
     const SUPABASE_ANON_KEY = "YOUR_SB_PUBLISHABLE_KEY_HERE"; 
 
@@ -155,10 +164,23 @@
         return isNaN(num) ? "0" : num.toLocaleString("en-US", { maximumFractionDigits: 2 });
       }
 
+      function formatDate(dateStr) {
+        if (!dateStr) return "غير محدد";
+        try {
+          return new Date(dateStr).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+        } catch { return dateStr; }
+      }
+
       function renderError(title, message) {
         document.getElementById("app").innerHTML = `
           <section class="glass hero"><div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1><p class="subtitle">نظام التتبع المباشر</p></section>
           <section class="glass error-card"><div class="error-icon">⚠️</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p></section>`;
+      }
+
+      function showToast() {
+        const toast = document.getElementById("toast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
       }
 
       function renderOrder(order) {
@@ -172,6 +194,8 @@
             <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
             <span>${name}</span></div>`;
         }).join("");
+
+        const updatedAt = order.updated_at ? `آخر تحديث: ${formatDate(order.updated_at)}` : "";
 
         document.getElementById("app").innerHTML = `
           <section class="glass hero">
@@ -188,6 +212,7 @@
               <div class="track"><div class="track-fill" style="width:${progressPercent}%;background:${status.color};"></div></div>
               <div class="steps">${stepsHtml}</div>
             </div>
+            ${updatedAt ? `<p style="margin-top:12px;font-size:12px;color:var(--text-muted)">${updatedAt}</p>` : ""}
           </section>
           <section class="cards-grid">
             <div class="glass info-card" style="animation-delay:0.18s;"><div class="icon-box">👤</div><div class="info-content"><div class="info-label">اسم الزبون</div><div class="info-value">${escapeHtml(order.customer_name || "غير محدد")}</div></div></div>
@@ -201,31 +226,51 @@
             <div class="finance-grid">
               <div class="money-box money-cost"><div class="money-label">التكلفة الإجمالية</div><div class="money-value" style="color:var(--cost-blue);">${formatAmount(order.total_cost)}</div></div>
               <div class="money-box money-paid"><div class="money-label">المبلغ المدفوع</div><div class="money-value" style="color:var(--paid-green);">${formatAmount(order.paid_amount)}</div></div>
-              <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:var(--remain-red);">${formatAmount(order.remaining_amount)}</div></div>
+              <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:${Number(order.remaining_amount) > 0 ? 'var(--remain-red)' : 'var(--paid-green)'};">${formatAmount(order.remaining_amount)}</div></div>
             </div>
           </section>
-          <button class="refresh-btn" onclick="fetchOrderData()">🔄 تحديث الحالة يدوياً</button>
+          <button id="refreshBtn" class="refresh-btn">🔄 تحديث الحالة يدوياً</button>
           <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من قاعدة البيانات بدون تخزين محلي.</p>`;
+          
+        // ربط زر التحديث بعد إنشاء DOM
+        document.getElementById("refreshBtn").addEventListener("click", fetchOrderData);
       }
 
       async function fetchOrderData() {
         const params = new URLSearchParams(window.location.search);
         const token = params.get("token");
         
-        if (!token) {
+        if (!token || token.trim() === "") {
           renderError("رابط غير صالح", "يرجى التأكد من مسح رمز QR الصحيح الذي يحتوي على رمز التتبع.");
           return;
         }
 
+        // إظهار مؤشر تحميل عند التحديث اليدوي
+        const btn = document.getElementById("refreshBtn");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "⏳ جاري التحديث...";
+        }
+
         try {
-          const response = await fetch(`${SUPABASE_URL}/rest/v1/repair_orders?tracking_token=eq.${token}&select=*`, {
+          // بناء الهيدرز بشكل آمن للمفاتيح الجديدة والقديمة
+          const headers = { 
+            apikey: SUPABASE_ANON_KEY, 
+            "Cache-Control": "no-cache" 
+          };
+          
+          // إضافة Authorization فقط إذا كان المفتاح قديماً (JWT)
+          if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
+            headers.Authorization = "Bearer " + SUPABASE_ANON_KEY;
+          }
+
+          // منع الكاش عبر timestamp فريد
+          const encodedToken = encodeURIComponent(token.trim());
+          const url = `${SUPABASE_URL}/rest/v1/repair_orders?tracking_token=eq.${encodedToken}&select=*&_ts=${Date.now()}`;
+
+          const response = await fetch(url, {
             method: "GET",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-              "Accept": "application/json"
-            },
-            cache: "no-store"
+            headers: headers
           });
 
           if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
@@ -237,9 +282,15 @@
           }
 
           renderOrder(data[0]);
+          showToast();
         } catch (err) {
           console.error(err);
           renderError("خطأ في الاتصال", "تعذر جلب البيانات من الخادم. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.");
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🔄 تحديث الحالة يدوياً";
+          }
         }
       }
 
