@@ -164,10 +164,14 @@
         return isNaN(num) ? "0" : num.toLocaleString("en-US", { maximumFractionDigits: 2 });
       }
 
+      // ✅ تحسين 2: عرض الساعة والدقيقة بدقة
       function formatDate(dateStr) {
         if (!dateStr) return "غير محدد";
         try {
-          return new Date(dateStr).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+          return new Date(dateStr).toLocaleString('ar-SA', {
+            year: 'numeric', month: 'short', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
         } catch { return dateStr; }
       }
 
@@ -232,7 +236,7 @@
           <button id="refreshBtn" class="refresh-btn">🔄 تحديث الحالة يدوياً</button>
           <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من قاعدة البيانات بدون تخزين محلي.</p>`;
           
-        // ربط زر التحديث بعد إنشاء DOM
+        // ربط زر التحديث بعد إنشاء الـ DOM
         document.getElementById("refreshBtn").addEventListener("click", fetchOrderData);
       }
 
@@ -268,8 +272,10 @@
           const encodedToken = encodeURIComponent(token.trim());
           const url = `${SUPABASE_URL}/rest/v1/repair_orders?tracking_token=eq.${encodedToken}&select=*&_ts=${Date.now()}`;
 
+          // ✅ تحسين 1: إضافة cache: "no-store" لمنع حفظ حالة قديمة
           const response = await fetch(url, {
             method: "GET",
+            cache: "no-store",
             headers: headers
           });
 
