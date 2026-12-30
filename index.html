@@ -4,8 +4,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
   <title>الرشيد للصيانة — تتبع حالة الجهاز</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,231 +16,1099 @@
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.11);
-      --glass-strong: rgba(255, 255, 255, 0.15);
+      --glass-strong: rgba(255, 255, 255, 0.16);
       --glass-border: rgba(255, 255, 255, 0.22);
       --text-main: #F8FAFC;
       --text-muted: #CBD5E1;
       --cost-blue: #38BDF8;
       --paid-green: #34D399;
       --remain-red: #F87171;
+      --warn-amber: #FBBF24;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: 'Tajawal', system-ui, sans-serif;
+      font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
       background: linear-gradient(135deg, #041935 0%, #0A254E 42%, #0F4C81 78%, #0A6E8C 100%);
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      padding: 24px 16px 52px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       position: relative;
       overflow-x: hidden;
     }
-    .orb { position: fixed; border-radius: 50%; filter: blur(75px); opacity: 0.45; pointer-events: none; z-index: 0; }
-    .orb-1 { width: 300px; height: 300px; background: #0EA5E9; top: -90px; right: -80px; }
-    .orb-2 { width: 320px; height: 320px; background: #10B981; bottom: -110px; left: -90px; opacity: 0.3; }
-    .container { width: 100%; max-width: 720px; position: relative; z-index: 1; }
-    @keyframes slideUpFade { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* كرات ضوئية خلفية لتعزيز تأثير Glassmorphism */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.44;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: #0EA5E9;
+      top: -90px;
+      right: -80px;
+    }
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: #10B981;
+      bottom: -110px;
+      left: -90px;
+      opacity: 0.3;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* أنيميشن دخول ناعم (Slide Up Fade In) */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     .glass {
-      background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border); border-radius: 24px; padding: 20px;
-      margin-bottom: 16px; box-shadow: 0 20px 44px -18px rgba(2, 12, 27, 0.58);
-      animation: slideUpFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 20px 44px -18px rgba(2, 12, 27, 0.58);
+      animation: slideUpFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .hero { text-align: center; padding: 28px 20px; background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); animation-delay: 0.04s; }
+
+    .hero {
+      text-align: center;
+      padding: 28px 20px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+      animation-delay: 0.04s;
+    }
+
     .brand-badge {
-      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(16,185,129,0.22));
-      border: 1.5px solid rgba(255,255,255,0.32); display: flex; align-items: center; justify-content: center;
-      font-size: 32px; box-shadow: 0 10px 24px -10px rgba(14,165,233,0.6);
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(16, 185, 129, 0.22));
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 10px 24px -10px rgba(14, 165, 233, 0.6);
     }
-    .hero h1 { font-size: 28px; font-weight: 800; }
-    .hero .subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
-    .token-row { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .hero .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .token-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
     .token-box {
-      padding: 8px 16px; border-radius: 14px; background: rgba(4,25,53,0.62);
-      border: 1px solid rgba(56,189,248,0.45); font-family: ui-monospace, monospace;
-      font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #7DD3FC; direction: ltr;
+      padding: 8px 16px;
+      border-radius: 14px;
+      background: rgba(4, 25, 53, 0.62);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #7DD3FC;
+      direction: ltr;
     }
-    .status-card { text-align: center; animation-delay: 0.12s; }
-    .section-eyebrow { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
-    .status-badge { display: inline-flex; align-items: center; gap: 10px; padding: 11px 24px; border-radius: 999px; font-size: 18px; font-weight: 800; border: 1.5px solid transparent; }
-    .status-dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
-    .progress-wrap { position: relative; margin: 26px 0 6px; }
-    .track { position: absolute; top: 11px; right: 10%; left: 10%; height: 5px; background: rgba(255,255,255,0.18); border-radius: 5px; z-index: 1; }
-    .track-fill { height: 5px; border-radius: 5px; transition: width 0.7s ease; }
-    .steps { display: flex; justify-content: space-between; position: relative; z-index: 2; }
-    .step { width: 20%; text-align: center; font-size: 12px; color: var(--text-muted); }
-    .step-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 7px; background: rgba(255,255,255,0.22); border: 3px solid #0A254E; }
-    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
-    @media (min-width: 600px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } .span-full { grid-column: 1 / -1; } }
-    .info-card { margin-bottom: 0; display: flex; align-items: flex-start; gap: 14px; padding: 18px; transition: transform 0.25s ease, background 0.25s ease; }
-    .info-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
+
+    .id-chip {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    /* شريط مصدر البيانات والذاكرة المحلية */
+    .source-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      animation: slideUpFade 0.45s ease both;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(14, 165, 233, 0.14);
+      color: #E0F2FE;
+    }
+
+    .source-banner.banner-cached {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.15);
+      color: #FEF3C7;
+    }
+
+    .source-banner.banner-fresh {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #D1FAE5;
+    }
+
+    .banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .banner-action-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .banner-action-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* شريط التبديل بين الطلبات المحفوظة */
+    .saved-switcher {
+      padding: 14px 16px;
+      animation-delay: 0.08s;
+    }
+
+    .saved-switcher-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .saved-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .saved-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      direction: ltr;
+      transition: all 0.2s ease;
+    }
+
+    .saved-chip.active {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38BDF8;
+      color: #FFFFFF;
+    }
+
+    .saved-chip:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* بطاقة الحالة وشريط التقدم */
+    .status-card {
+      text-align: center;
+      animation-delay: 0.12s;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 800;
+      border: 1.5px solid transparent;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .progress-wrap {
+      position: relative;
+      margin: 26px 0 6px;
+    }
+
+    .track {
+      position: absolute;
+      top: 11px;
+      right: 10%;
+      left: 10%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 5px;
+      z-index: 1;
+    }
+
+    .track-fill {
+      height: 5px;
+      border-radius: 5px;
+      transition: width 0.7s ease;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step {
+      width: 20%;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      margin: 0 auto 7px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 3px solid #0A254E;
+      transition: transform 0.3s ease;
+    }
+
+    /* شبكة بطاقات المعلومات المنفصلة */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .span-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .info-card {
+      margin-bottom: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-strong);
+    }
+
     .icon-box {
-      width: 46px; height: 46px; border-radius: 15px; background: rgba(56,189,248,0.18);
-      border: 1px solid rgba(56,189,248,0.3); display: flex; align-items: center; justify-content: center;
-      font-size: 21px; flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
     }
-    .info-content { min-width: 0; flex: 1; }
-    .info-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 3px; }
-    .info-value { font-size: 17px; font-weight: 700; color: var(--text-main); word-break: break-word; line-height: 1.5; }
-    .finance-card { animation-delay: 0.38s; }
-    .finance-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 520px) { .finance-grid { grid-template-columns: repeat(3, 1fr); } }
-    .money-box { border-radius: 18px; padding: 16px 12px; text-align: center; border: 1px solid rgba(255,255,255,0.18); }
-    .money-cost { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.36); }
-    .money-paid { background: rgba(52,211,153,0.14); border-color: rgba(52,211,153,0.36); }
-    .money-remain { background: rgba(248,113,113,0.14); border-color: rgba(248,113,113,0.36); }
-    .money-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-    .money-value { font-size: 22px; font-weight: 800; margin-top: 6px; direction: ltr; display: inline-block; }
-    .error-card { text-align: center; padding: 38px 24px; }
-    .error-icon { font-size: 52px; margin-bottom: 14px; }
-    .error-card h2 { font-size: 22px; font-weight: 800; color: #FCA5A5; margin-bottom: 10px; }
-    .error-card p { font-size: 15px; color: var(--text-muted); line-height: 1.8; }
-    .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; animation: slideUpFade 0.6s ease 0.45s both; }
+
+    .info-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .info-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .phone-link {
+      color: #7DD3FC;
+      text-decoration: none;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .phone-link:hover {
+      text-decoration: underline;
+    }
+
+    /* القسم المالي */
+    .finance-card {
+      animation-delay: 0.38s;
+    }
+
+    .finance-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .finance-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .money-box {
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .money-cost {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.36);
+    }
+
+    .money-paid {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.36);
+    }
+
+    .money-remain {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.36);
+    }
+
+    .money-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .money-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* زر تحديث الحالة اليدوي */
+    .actions-card {
+      text-align: center;
+      animation-delay: 0.42s;
+    }
+
     .refresh-btn {
-      display: block; width: 100%; padding: 14px; margin-top: 16px;
-      background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.4);
-      border-radius: 16px; color: #7DD3FC; font-family: 'Tajawal', sans-serif;
-      font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 26px -12px rgba(14, 165, 233, 0.85);
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
-    .refresh-btn:active { transform: scale(0.98); background: rgba(56,189,248,0.3); }
+
+    .refresh-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .refresh-btn:active {
+      transform: translateY(1px);
+    }
+
+    .refresh-icon {
+      display: inline-block;
+    }
+
+    .refresh-btn.loading .refresh-icon {
+      animation: spin 0.7s linear infinite;
+    }
+
+    .last-updated {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .error-card {
+      text-align: center;
+      padding: 38px 24px;
+    }
+
+    .error-icon {
+      font-size: 52px;
+      margin-bottom: 14px;
+    }
+
+    .error-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #FCA5A5;
+      margin-bottom: 10px;
+    }
+
+    .error-card p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(4, 25, 53, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(2, 12, 27, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-top: 6px;
+      animation: slideUpFade 0.6s ease 0.46s both;
+    }
   </style>
 </head>
 <body>
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <main class="container" id="app"></main>
+  <div class="toast" id="toast"></div>
+
   <script>
     (function () {
       "use strict";
 
+      const STORAGE_PREFIX = "alrasheed_order_";
+      const LAST_TOKEN_KEY = "alrasheed_last_token";
+      let toastTimer = null;
+
       function escapeHtml(value) {
         return String(value == null ? "" : value)
-          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
+      function showToast(message) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      // فك التشفير المتوافق مع Kotlin:
+      // 1. Base64 URL-safe -> بايتات
+      // 2. TextDecoder('utf-8')
+      // 3. decodeURIComponent() مع تحويل + إلى مسافة لعكس URLEncoder.encode(json, "UTF-8")
       function decodeBase64UrlSafe(input) {
-        try {
-          let base64 = String(input || "").trim().replace(/ /g, "+").replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "");
-          while (base64.length % 4 !== 0) base64 += "=";
-          const binary = atob(base64);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          return decodeURIComponent(new TextDecoder("utf-8").decode(bytes));
-        } catch (e) { throw new Error("فشل فك التشفير"); }
+        let base64 = String(input || "")
+          .trim()
+          .replace(/ /g, "+")
+          .replace(/-/g, "+")
+          .replace(/_/g, "/")
+          .replace(/\s/g, "");
+        while (base64.length % 4 !== 0) {
+          base64 += "=";
+        }
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const decodedText = new TextDecoder("utf-8").decode(bytes).trim();
+        if (decodedText.startsWith("%7B") || decodedText.startsWith("%7b")) {
+          return decodeURIComponent(decodedText.replace(/\+/g, " "));
+        }
+        return decodedText;
       }
 
+      // ألوان ديناميكية للحالات وترتيب التقدم
       function getStatusMeta(rawStatus) {
         const st = String(rawStatus || "RECEIVED").toUpperCase();
         switch (st) {
-          case "DELIVERED":  return { label: "تم التسليم", color: "#10B981", step: 4 };
-          case "READY":      return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
-          case "REPAIRING":  return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
-          case "INSPECTING": return { label: "تحت الفحص", color: "#818CF8", step: 1 };
-          default:           return { label: "تم الاستلام", color: "#94A3B8", step: 0 };
+          case "DELIVERED":
+            return { label: "تم التسليم", color: "#10B981", step: 4 };
+          case "READY":
+            return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
+          case "REPAIRING":
+            return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
+          case "INSPECTING":
+            return { label: "تحت الفحص", color: "#818CF8", step: 1 };
+          case "RECEIVED":
+          default:
+            return { label: "تم الاستلام", color: "#94A3B8", step: 0 };
         }
       }
 
       function formatAmount(value) {
         const num = Number(value);
-        return isNaN(num) ? "0" : num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        if (isNaN(num)) return "0";
+        return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      }
+
+      function formatTimestamp(isoString) {
+        if (!isoString) return "غير معروف";
+        try {
+          const dt = new Date(isoString);
+          if (isNaN(dt.getTime())) return "غير معروف";
+          return dt.toLocaleString("ar-EG", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          return isoString;
+        }
+      }
+
+      // دوال آمنة للتعامل مع LocalStorage (لا تنهار في وضع التصفح الخفي)
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSetItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getStorageKey(token) {
+        return STORAGE_PREFIX + String(token || "").trim();
+      }
+
+      function saveOrderToStorage(orderData) {
+        if (!orderData || !orderData.trackingToken) return null;
+        const token = String(orderData.trackingToken).trim();
+        const record = {
+          order: orderData,
+          statusRank: getStatusMeta(orderData.status).step,
+          savedAt: new Date().toISOString()
+        };
+        safeSetItem(getStorageKey(token), JSON.stringify(record));
+        safeSetItem(LAST_TOKEN_KEY, token);
+        return record;
+      }
+
+      function loadOrderFromStorage(token) {
+        if (!token) return null;
+        const raw = safeGetItem(getStorageKey(token));
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.order && typeof parsed.order === "object") {
+            return parsed;
+          }
+          // توافق عكسي إذا كانت البيانات المخزنة سابقاً كائن Order مباشرةً
+          if (parsed && parsed.trackingToken) {
+            return {
+              order: parsed,
+              statusRank: getStatusMeta(parsed.status).step,
+              savedAt: null
+            };
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function getAllSavedRecords() {
+        const list = [];
+        try {
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const key = window.localStorage.key(i);
+            if (key && key.startsWith(STORAGE_PREFIX)) {
+              const token = key.slice(STORAGE_PREFIX.length);
+              const rec = loadOrderFromStorage(token);
+              if (rec && rec.order && rec.order.trackingToken) {
+                list.push(rec);
+              }
+            }
+          }
+        } catch (e) {
+          return [];
+        }
+        list.sort(function (a, b) {
+          const ta = a.savedAt ? new Date(a.savedAt).getTime() : 0;
+          const tb = b.savedAt ? new Date(b.savedAt).getTime() : 0;
+          return tb - ta;
+        });
+        return list;
+      }
+
+      function loadLatestSavedRecord(preferredToken) {
+        if (preferredToken) {
+          const matched = loadOrderFromStorage(preferredToken);
+          if (matched) return matched;
+        }
+        const lastToken = safeGetItem(LAST_TOKEN_KEY);
+        if (lastToken) {
+          const lastRec = loadOrderFromStorage(lastToken);
+          if (lastRec) return lastRec;
+        }
+        const all = getAllSavedRecords();
+        return all.length > 0 ? all[0] : null;
+      }
+
+      function isValidOrderObject(obj) {
+        return !!(
+          obj &&
+          typeof obj === "object" &&
+          (obj.trackingToken || obj.customerName || obj.deviceModel)
+        );
       }
 
       function renderError(title, message) {
         document.getElementById("app").innerHTML = `
-          <section class="glass hero"><div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1><p class="subtitle">نظام التتبع المباشر</p></section>
-          <section class="glass error-card"><div class="error-icon">⚠️</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p></section>`;
+          <section class="glass hero">
+            <div class="brand-badge">🔧</div>
+            <h1>الرشيد للصيانة</h1>
+            <p class="subtitle">نظام التتبع المباشر لصيانة الهواتف واللابتوبات</p>
+          </section>
+          <section class="glass error-card">
+            <div class="error-icon">⚠️</div>
+            <h2>${escapeHtml(title)}</h2>
+            <p>${escapeHtml(message)}</p>
+          </section>
+          <section class="glass actions-card">
+            <button type="button" class="refresh-btn" id="refreshBtn">
+              <span class="refresh-icon">🔄</span>
+              <span>تحديث الحالة</span>
+            </button>
+          </section>
+        `;
+        attachRefreshListener();
       }
 
-      function renderOrder(order) {
+      function renderOrder(order, options) {
+        const opts = options || {};
         const status = getStatusMeta(order.status);
         const stageNames = ["استلام", "فحص", "صيانة", "جاهز", "تم التسليم"];
         const progressPercent = Math.round((status.step / 4) * 100);
+
         const stepsHtml = stageNames.map(function (name, idx) {
           const isActive = idx <= status.step;
           const isCurrent = idx === status.step;
-          return `<div class="step" style="color:${isCurrent ? status.color : (isActive ? "#FFFFFF" : "#94A3B8")};font-weight:${isCurrent ? "800" : "500"};">
-            <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
-            <span>${name}</span></div>`;
+          return `
+            <div class="step" style="color:${isCurrent ? status.color : (isActive ? "#FFFFFF" : "#94A3B8")};font-weight:${isCurrent ? "800" : "500"};">
+              <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
+              <span>${name}</span>
+            </div>
+          `;
         }).join("");
+
+        const safePhone = escapeHtml(order.phone || "");
+        const telHref = String(order.phone || "").replace(/[^0-9+]/g, "");
+
+        let bannerHtml = "";
+        if (opts.bannerType === "cached-fallback") {
+          bannerHtml = `
+            <div class="source-banner banner-cached">
+              <div class="banner-text">
+                <span>💾</span>
+                <span>${escapeHtml(opts.bannerMessage || "تم عرض آخر بيانات محفوظة محلياً على جهازك.")}</span>
+              </div>
+              ${opts.canOverride ? `<button type="button" class="banner-action-btn" id="useLinkBtn">عرض بيانات هذا الرابط</button>` : ""}
+            </div>
+          `;
+        } else if (opts.bannerType === "fresh") {
+          bannerHtml = `
+            <div class="source-banner banner-fresh">
+              <div class="banner-text">
+                <span>✅</span>
+                <span>${escapeHtml(opts.bannerMessage || "تم تحديث البيانات وحفظها تلقائياً على جهازك للوصول السريع.")}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const savedRecords = getAllSavedRecords();
+        let switcherHtml = "";
+        if (savedRecords.length > 1) {
+          const chips = savedRecords.map(function (rec) {
+            const tok = String(rec.order.trackingToken || "");
+            const activeClass = tok === String(order.trackingToken || "") ? "active" : "";
+            return `<button type="button" class="saved-chip ${activeClass}" data-token="${escapeHtml(tok)}">${escapeHtml(tok)}</button>`;
+          }).join("");
+          switcherHtml = `
+            <section class="glass saved-switcher">
+              <div class="saved-switcher-title">الطلبات المحفوظة على هذا الجهاز (${savedRecords.length})</div>
+              <div class="saved-chips">${chips}</div>
+            </section>
+          `;
+        }
 
         document.getElementById("app").innerHTML = `
           <section class="glass hero">
-            <div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1>
+            <div class="brand-badge">🔧</div>
+            <h1>الرشيد للصيانة</h1>
             <p class="subtitle">نظام التتبع المباشر لحالة الصيانة</p>
-            <div class="token-row"><span class="token-box">${escapeHtml(order.trackingToken || "-")}</span></div>
+            <div class="token-row">
+              <span class="token-box">${escapeHtml(order.trackingToken || "-")}</span>
+              <span class="id-chip">ID #${escapeHtml(order.id != null ? order.id : "-")}</span>
+            </div>
           </section>
+
+          ${bannerHtml}
+          ${switcherHtml}
+
           <section class="glass status-card">
             <div class="section-eyebrow">الحالة الحالية للجهاز</div>
             <div class="status-badge" style="color:${status.color};background:${status.color}22;border-color:${status.color}66;">
-              <span class="status-dot"></span><span>${escapeHtml(status.label)}</span>
+              <span class="status-dot"></span>
+              <span>${escapeHtml(status.label)}</span>
             </div>
             <div class="progress-wrap">
-              <div class="track"><div class="track-fill" style="width:${progressPercent}%;background:${status.color};"></div></div>
+              <div class="track">
+                <div class="track-fill" style="width:${progressPercent}%;background:${status.color};"></div>
+              </div>
               <div class="steps">${stepsHtml}</div>
             </div>
           </section>
+
           <section class="cards-grid">
-            <div class="glass info-card" style="animation-delay:0.18s;"><div class="icon-box">👤</div><div class="info-content"><div class="info-label">اسم الزبون</div><div class="info-value">${escapeHtml(order.customerName || "غير محدد")}</div></div></div>
-            <div class="glass info-card" style="animation-delay:0.22s;"><div class="icon-box">📱</div><div class="info-content"><div class="info-label">الجهاز والموديل</div><div class="info-value">${escapeHtml(order.deviceModel || "غير محدد")}</div></div></div>
-            <div class="glass info-card span-full" style="animation-delay:0.34s;"><div class="icon-box">🛠️</div><div class="info-content"><div class="info-label">وصف العطل</div><div class="info-value">${escapeHtml(order.faultDescription || "لم يتم تسجيل وصف للعطل")}</div></div></div>
+            <div class="glass info-card" style="animation-delay:0.18s;">
+              <div class="icon-box">👤</div>
+              <div class="info-content">
+                <div class="info-label">اسم الزبون</div>
+                <div class="info-value">${escapeHtml(order.customerName || "غير محدد")}</div>
+              </div>
+            </div>
+
+            <div class="glass info-card" style="animation-delay:0.22s;">
+              <div class="icon-box">📞</div>
+              <div class="info-content">
+                <div class="info-label">رقم الهاتف</div>
+                <div class="info-value">
+                  ${telHref ? `<a class="phone-link" href="tel:${escapeHtml(telHref)}">${safePhone}</a>` : safePhone || "غير محدد"}
+                </div>
+              </div>
+            </div>
+
+            <div class="glass info-card" style="animation-delay:0.26s;">
+              <div class="icon-box">📱</div>
+              <div class="info-content">
+                <div class="info-label">الجهاز والموديل</div>
+                <div class="info-value">${escapeHtml(order.deviceModel || "غير محدد")}</div>
+              </div>
+            </div>
+
+            <div class="glass info-card" style="animation-delay:0.30s;">
+              <div class="icon-box">📅</div>
+              <div class="info-content">
+                <div class="info-label">موعد التسليم المتوقع</div>
+                <div class="info-value" dir="ltr" style="text-align:right;">${escapeHtml(order.deliveryDate || "غير محدد")}</div>
+              </div>
+            </div>
+
+            <div class="glass info-card span-full" style="animation-delay:0.34s;">
+              <div class="icon-box">🛠️</div>
+              <div class="info-content">
+                <div class="info-label">وصف العطل</div>
+                <div class="info-value">${escapeHtml(order.faultDescription || "لم يتم تسجيل وصف للعطل")}</div>
+              </div>
+            </div>
           </section>
+
           <section class="glass finance-card">
             <div class="section-eyebrow" style="margin-bottom:14px;">الملخص المالي</div>
             <div class="finance-grid">
-              <div class="money-box money-cost"><div class="money-label">التكلفة الإجمالية</div><div class="money-value" style="color:var(--cost-blue);">${formatAmount(order.totalCost)}</div></div>
-              <div class="money-box money-paid"><div class="money-label">المبلغ المدفوع</div><div class="money-value" style="color:var(--paid-green);">${formatAmount(order.paidAmount)}</div></div>
-              <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:var(--remain-red);">${formatAmount(order.remainingAmount)}</div></div>
+              <div class="money-box money-cost">
+                <div class="money-label">التكلفة الإجمالية</div>
+                <div class="money-value" style="color:var(--cost-blue);">${formatAmount(order.totalCost)}</div>
+              </div>
+              <div class="money-box money-paid">
+                <div class="money-label">المبلغ المدفوع</div>
+                <div class="money-value" style="color:var(--paid-green);">${formatAmount(order.paidAmount)}</div>
+              </div>
+              <div class="money-box money-remain">
+                <div class="money-label">المبلغ المتبقي</div>
+                <div class="money-value" style="color:var(--remain-red);">${formatAmount(order.remainingAmount)}</div>
+              </div>
             </div>
           </section>
-          <button class="refresh-btn" onclick="location.reload()">🔄 تحديث الحالة يدوياً</button>
-          <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من رابط التتبع بدون تخزين أي بيانات على الخادم.</p>`;
-      }
 
-      // ✅ المنطق الذكي: القراءة من الرابط ثم الحفظ المحلي والاسترجاع
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const encodedData = params.get("data");
-        let orderData = null;
+          <section class="glass actions-card">
+            <button type="button" class="refresh-btn" id="refreshBtn">
+              <span class="refresh-icon">🔄</span>
+              <span>تحديث الحالة</span>
+            </button>
+            <div class="last-updated">
+              آخر تحديث محفوظ: <strong>${escapeHtml(formatTimestamp(opts.savedAt))}</strong>
+              <br />
+              للحصول على أحدث حالة من المركز، افتح أحدث رابط تتبع أو امسح رمز QR الجديد وسيتم تحديث الذاكرة تلقائياً.
+            </div>
+          </section>
 
-        // 1. محاولة قراءة البيانات الجديدة من الرابط
-        if (encodedData && encodedData.trim().length > 0) {
-          try {
-            const decodedJson = decodeBase64UrlSafe(encodedData);
-            orderData = JSON.parse(decodedJson);
-          } catch (e) { console.warn("Failed to decode URL data"); }
-        }
+          <p class="footer-note">
+            شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُحفظ بيانات هذا الطلب محلياً على متصفحك فقط دون خادم خلفي.
+          </p>
+        `;
 
-        // 2. إذا فشل الرابط، استرجاع آخر بيانات محفوظة محلياً
-        if (!orderData || !orderData.trackingToken) {
-          const lastToken = localStorage.getItem('alrashid_last_token');
-          if (lastToken) {
-            const saved = localStorage.getItem('alrashid_order_' + lastToken);
-            if (saved) {
-              try { orderData = JSON.parse(saved); } catch(e) {}
-            }
+        attachRefreshListener();
+
+        if (opts.canOverride && opts.incomingOrder) {
+          const useLinkBtn = document.getElementById("useLinkBtn");
+          if (useLinkBtn) {
+            useLinkBtn.addEventListener("click", function () {
+              const saved = saveOrderToStorage(opts.incomingOrder);
+              renderOrder(opts.incomingOrder, {
+                bannerType: "fresh",
+                bannerMessage: "تم اعتماد بيانات الرابط الحالي وتحديث النسخة المحفوظة.",
+                savedAt: saved ? saved.savedAt : new Date().toISOString()
+              });
+              showToast("تم عرض وحفظ بيانات الرابط الحالي");
+            });
           }
         }
 
-        // 3. التحقق النهائي والعرض
-        if (!orderData || typeof orderData !== "object" || !orderData.trackingToken) {
-          renderError("لا توجد بيانات", "يرجى مسح رمز QR الصحيح من الإيصال الأصلي.");
-          return;
+        const chips = document.querySelectorAll(".saved-chip");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            const token = chip.getAttribute("data-token");
+            const rec = loadOrderFromStorage(token);
+            if (rec) {
+              safeSetItem(LAST_TOKEN_KEY, token);
+              renderOrder(rec.order, {
+                bannerType: "cached-fallback",
+                bannerMessage: "عرض الطلب المحفوظ محلياً (" + token + ").",
+                savedAt: rec.savedAt
+              });
+            }
+          });
+        });
+      }
+
+      function attachRefreshListener() {
+        const refreshBtn = document.getElementById("refreshBtn");
+        if (!refreshBtn) return;
+        refreshBtn.addEventListener("click", function () {
+          refreshBtn.classList.add("loading");
+          setTimeout(function () {
+            refreshBtn.classList.remove("loading");
+            const result = initPage(true);
+            if (result === "fresh") {
+              showToast("تم تحديث البيانات وحفظ أحدث حالة بنجاح");
+            } else if (result === "cached") {
+              showToast("أنت تشاهد أحدث حالة محفوظة محلياً على جهازك");
+            } else {
+              showToast("لا توجد بيانات محدثة متاحة حالياً");
+            }
+          }, 420);
+        });
+      }
+
+      function initPage(isManualRefresh) {
+        const params = new URLSearchParams(window.location.search);
+        const encodedData = params.get("data");
+        const tokenParam = params.get("token");
+
+        if (encodedData && encodedData.trim().length > 0) {
+          try {
+            const decodedJson = decodeBase64UrlSafe(encodedData);
+            const incomingOrder = JSON.parse(decodedJson);
+
+            if (!isValidOrderObject(incomingOrder)) {
+              throw new Error("Invalid order object");
+            }
+
+            const token = String(incomingOrder.trackingToken || "").trim();
+            const existing = token ? loadOrderFromStorage(token) : null;
+            const incomingRank = getStatusMeta(incomingOrder.status).step;
+
+            // إذا كان هناك رابط أقدم من الحالة المحفوظة محلياً، نعرض أحدث حالة محفوظة مع خيار عرض بيانات الرابط
+            if (existing && typeof existing.statusRank === "number" && existing.statusRank > incomingRank) {
+              renderOrder(existing.order, {
+                bannerType: "cached-fallback",
+                bannerMessage: "هذا الرابط يحمل حالة أقدم — تم عرض أحدث حالة محفوظة على جهازك.",
+                savedAt: existing.savedAt,
+                canOverride: true,
+                incomingOrder: incomingOrder
+              });
+              return "cached";
+            }
+
+            // حفظ البيانات الجديدة وتحديث ذاكرة المتصفح باستخدام trackingToken كمفتاح
+            const savedRecord = saveOrderToStorage(incomingOrder);
+            const isUpgrade = !!(existing && incomingRank > (existing.statusRank || 0));
+
+            renderOrder(incomingOrder, {
+              bannerType: "fresh",
+              bannerMessage: isUpgrade
+                ? "تم تحديث حالة جهازك إلى مرحلة جديدة وحفظها تلقائياً على جهازك!"
+                : (isManualRefresh ? "تم التحقق من الرابط وتحديث البيانات المحفوظة." : "تم فك التشفير وحفظ بيانات الطلب تلقائياً على جهازك."),
+              savedAt: savedRecord ? savedRecord.savedAt : new Date().toISOString()
+            });
+            return "fresh";
+          } catch (err) {
+            // في حال فتح رابط قديم/تالف، نعرض آخر بيانات مخزنة محلياً بدلاً من رسالة خطأ
+            const fallback = loadLatestSavedRecord(tokenParam);
+            if (fallback) {
+              renderOrder(fallback.order, {
+                bannerType: "cached-fallback",
+                bannerMessage: "تعذر قراءة الرابط الحالي — تم عرض آخر بيانات محفوظة محلياً على جهازك.",
+                savedAt: fallback.savedAt
+              });
+              return "cached";
+            }
+            renderError(
+              "رابط التتبع تالف",
+              "تعذر فك تشفير بيانات الطلب ولا توجد نسخة محفوظة محلياً على هذا الجهاز. تأكد من فتح الرابط كاملاً أو اطلب رابطاً جديداً من الرشيد للصيانة."
+            );
+            return "error";
+          }
         }
 
-        // 4. الحفظ الذكي: تحديث الذاكرة المحلية دائماً بأحدث بيانات
-        localStorage.setItem('alrashid_last_token', orderData.trackingToken);
-        localStorage.setItem('alrashid_order_' + orderData.trackingToken, JSON.stringify(orderData));
+        // عند فتح الصفحة المحفوظة مباشرةً بدون ?data=...
+        const cachedRecord = loadLatestSavedRecord(tokenParam);
+        if (cachedRecord) {
+          renderOrder(cachedRecord.order, {
+            bannerType: "cached-fallback",
+            bannerMessage: "تم عرض آخر بيانات مخزنة محلياً على جهازك (بدون الحاجة لفتح الرابط مجدداً).",
+            savedAt: cachedRecord.savedAt
+          });
+          return "cached";
+        }
 
-        renderOrder(orderData);
-
-      } catch (err) {
-        renderError("خطأ في النظام", "حدث خطأ غير متوقع. يرجى التواصل مع الإدارة.");
+        renderError(
+          "لا توجد بيانات طلب لعرضها",
+          "يرجى مسح رمز QR الموجود على الإيصال أو فتح رابط التتبع المرسل من مركز الرشيد للصيانة، وسيتم حفظ الطلب تلقائياً على جهازك."
+        );
+        return "error";
       }
+
+      initPage(false);
     })();
   </script>
 </body>
