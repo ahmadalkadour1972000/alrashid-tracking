@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
   <title>الرشيد للصيانة — تتبع حالة الجهاز</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -95,9 +97,9 @@
     .error-icon { font-size: 52px; margin-bottom: 14px; }
     .error-card h2 { font-size: 22px; font-weight: 800; color: #FCA5A5; margin-bottom: 10px; }
     .error-card p { font-size: 15px; color: var(--text-muted); line-height: 1.8; }
-    .error-details { 
-      margin-top: 16px; padding: 12px; background: rgba(252, 165, 165, 0.1); 
-      border-radius: 12px; font-family: ui-monospace, monospace; font-size: 13px; 
+    .error-details {
+      margin-top: 16px; padding: 12px; background: rgba(252, 165, 165, 0.1);
+      border-radius: 12px; font-family: ui-monospace, monospace; font-size: 13px;
       color: #FCA5A5; direction: ltr; text-align: left; word-break: break-all;
     }
     .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; animation: slideUpFade 0.6s ease 0.45s both; }
@@ -108,6 +110,7 @@
       font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
     }
     .refresh-btn:active { transform: scale(0.98); background: rgba(56,189,248,0.3); }
+    .refresh-btn:disabled { opacity: 0.7; cursor: wait; }
     .loading-spinner {
       width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1);
       border-top-color: #38BDF8; border-radius: 50%; margin: 20px auto;
@@ -119,6 +122,7 @@
       background: #10B981; color: white; padding: 12px 24px; border-radius: 50px;
       font-weight: 700; box-shadow: 0 10px 30px rgba(16,185,129,0.4);
       transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); z-index: 100;
+      white-space: nowrap;
     }
     .update-toast.show { transform: translateX(-50%) translateY(0); }
   </style>
@@ -137,10 +141,10 @@
   <div id="toast" class="update-toast">✅ تم تحديث الحالة بنجاح</div>
 
   <script>
-    // ⚠️ هام جداً: استبدل القيم أدناه بمفاتيحك الحقيقية من Supabase Settings > API Keys
-    // تأكد من إزالة الشرطة المائلة (/) من نهاية الرابط
-    const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE"; 
-    const SUPABASE_ANON_KEY = "YOUR_SB_PUBLISHABLE_KEY_HERE"; 
+    // إعدادات Supabase للقراءة العامة فقط (Publishable Key)
+    // ⚠️ لا تضع أبداً المفتاح السري (sb_secret_...) هنا!
+    const SUPABASE_URL = "https://vyoacuxpzhgmstqsfwhr.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_aSoHRtcKNUCj4gzMn0748g_3XD2_9yV";
 
     (function () {
       "use strict";
@@ -170,11 +174,13 @@
       function formatDate(dateStr) {
         if (!dateStr) return "غير محدد";
         try {
-          return new Date(dateStr).toLocaleString('ar-SA', {
-            year: 'numeric', month: 'short', day: 'numeric',
-            hour: '2-digit', minute: '2-digit'
+          return new Date(dateStr).toLocaleString("ar-SA", {
+            year: "numeric", month: "short", day: "numeric",
+            hour: "2-digit", minute: "2-digit"
           });
-        } catch { return dateStr; }
+        } catch {
+          return dateStr;
+        }
       }
 
       function renderError(title, message, details = "") {
@@ -185,7 +191,11 @@
             <h2>${escapeHtml(title)}</h2>
             <p>${escapeHtml(message)}</p>
             ${details ? `<div class="error-details">${escapeHtml(details)}</div>` : ""}
-          </section>`;
+          </section>
+          <button id="refreshBtn" class="refresh-btn">🔄 إعادة المحاولة</button>`;
+        document.getElementById("refreshBtn").addEventListener("click", function () {
+          fetchOrderData(true);
+        });
       }
 
       function showToast() {
@@ -223,7 +233,7 @@
               <div class="track"><div class="track-fill" style="width:${progressPercent}%;background:${status.color};"></div></div>
               <div class="steps">${stepsHtml}</div>
             </div>
-            ${updatedAt ? `<p style="margin-top:12px;font-size:12px;color:var(--text-muted)">${updatedAt}</p>` : ""}
+            ${updatedAt ? `<p style="margin-top:12px;font-size:12px;color:var(--text-muted)">${escapeHtml(updatedAt)}</p>` : ""}
           </section>
           <section class="cards-grid">
             <div class="glass info-card" style="animation-delay:0.18s;"><div class="icon-box">👤</div><div class="info-content"><div class="info-label">اسم الزبون</div><div class="info-value">${escapeHtml(order.customer_name || "غير محدد")}</div></div></div>
@@ -237,19 +247,21 @@
             <div class="finance-grid">
               <div class="money-box money-cost"><div class="money-label">التكلفة الإجمالية</div><div class="money-value" style="color:var(--cost-blue);">${formatAmount(order.total_cost)}</div></div>
               <div class="money-box money-paid"><div class="money-label">المبلغ المدفوع</div><div class="money-value" style="color:var(--paid-green);">${formatAmount(order.paid_amount)}</div></div>
-              <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:${Number(order.remaining_amount) > 0 ? 'var(--remain-red)' : 'var(--paid-green)'};">${formatAmount(order.remaining_amount)}</div></div>
+              <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:${Number(order.remaining_amount) > 0 ? "var(--remain-red)" : "var(--paid-green)"};">${formatAmount(order.remaining_amount)}</div></div>
             </div>
           </section>
           <button id="refreshBtn" class="refresh-btn">🔄 تحديث الحالة يدوياً</button>
           <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من قاعدة البيانات بدون تخزين محلي.</p>`;
-          
-        document.getElementById("refreshBtn").addEventListener("click", fetchOrderData);
+
+        document.getElementById("refreshBtn").addEventListener("click", function () {
+          fetchOrderData(true);
+        });
       }
 
-      async function fetchOrderData() {
+      async function fetchOrderData(isManual) {
         const params = new URLSearchParams(window.location.search);
         const token = params.get("token");
-        
+
         if (!token || token.trim() === "") {
           renderError("رابط غير صالح", "يرجى التأكد من مسح رمز QR الصحيح الذي يحتوي على رمز التتبع.");
           return;
@@ -262,15 +274,16 @@
         }
 
         try {
+          const cleanUrl = SUPABASE_URL.replace(/\/+$/, "");
           const headers = { apikey: SUPABASE_ANON_KEY };
+          // إضافة Authorization فقط للمفاتيح القديمة (JWT)، بينما يُرسل sb_publishable_ في apikey فقط
           if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
             headers.Authorization = "Bearer " + SUPABASE_ANON_KEY;
           }
 
           const encodedToken = encodeURIComponent(token.trim());
-          const url = `${SUPABASE_URL}/rest/v1/repair_orders?tracking_token=eq.${encodedToken}&select=*&_ts=${Date.now()}`;
+          const url = `${cleanUrl}/rest/v1/repair_orders?tracking_token=eq.${encodedToken}&select=*&_ts=${Date.now()}`;
 
-          // ✅ تم إزالة "Cache-Control" من headers لتجنب حظر CORS
           const response = await fetch(url, {
             method: "GET",
             cache: "no-store",
@@ -278,44 +291,48 @@
           });
 
           if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            let bodyDetail = "";
+            try {
+              const body = await response.json();
+              bodyDetail = body.message || body.hint || body.code || "";
+            } catch (_) {
+              try { bodyDetail = (await response.text()).slice(0, 120); } catch (__) {}
+            }
+            const err = new Error(`HTTP ${response.status}${bodyDetail ? " — " + bodyDetail : ""}`);
+            err.status = response.status;
+            throw err;
           }
-          
+
           const data = await response.json();
           if (!data || data.length === 0) {
-            renderError("طلب غير موجود", "لم يتم العثور على طلب بهذا الرمز. تأكد من صحة الرمز أو تواصل مع المحل.");
+            renderError("طلب غير موجود", "لم يتم العثور على طلب بهذا الرمز. تأكد من مزامنة الطلب من التطبيق أو تواصل مع المحل.", `token=${token.trim()}`);
             return;
           }
 
           renderOrder(data[0]);
-          showToast();
+          if (isManual) showToast();
         } catch (err) {
           console.error(err);
-          // ✅ تشخيص دقيق للخطأ لمساعدتك في تحديد السبب فوراً
           let errorMsg = "تعذر جلب البيانات من الخادم.";
-          let errorDetails = err.message || "خطأ غير معروف";
-          
-          if (err.message.includes("404")) {
+          let errorDetails = err && err.message ? String(err.message) : "خطأ غير معروف";
+          const status = err && err.status;
+
+          if (status === 404 || errorDetails.includes("PGRST205") || errorDetails.includes("repair_orders")) {
             errorMsg = "جدول repair_orders غير موجود";
-            errorDetails = "يرجى تشغيل ملف schema.sql في Supabase SQL Editor أولاً";
-          } else if (err.message.includes("401") || err.message.includes("403")) {
+            errorDetails = `شغّل ملف supabase/schema.sql في Supabase SQL Editor أولاً (${errorDetails})`;
+          } else if (status === 401 || status === 403 || errorDetails.includes("PGRST301")) {
             errorMsg = "خطأ في المصادقة أو الصلاحيات";
-            errorDetails = "تحقق من صحة SUPABASE_ANON_KEY وسياسات RLS للجدول";
-          } else if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
-            errorMsg = "مشكلة في الاتصال أو CORS";
-            errorDetails = "تأكد من صحة SUPABASE_URL وعدم وجود / في النهاية، وتحقق من اتصال الإنترنت";
+            errorDetails = `تحقق من صحة مفتاح sb_publishable_... وسياسات RLS (${errorDetails})`;
+          } else if (errorDetails.includes("Failed to fetch") || errorDetails.includes("NetworkError")) {
+            errorMsg = "مشكلة في الاتصال بالخادم";
+            errorDetails = `تحقق من اتصال الإنترنت أو أن مشروع Supabase نشط (${errorDetails})`;
           }
-          
+
           renderError(errorMsg, "يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.", errorDetails);
-        } finally {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = "🔄 تحديث الحالة يدوياً";
-          }
         }
       }
 
-      fetchOrderData();
+      fetchOrderData(false);
     })();
   </script>
 </body>
