@@ -5,61 +5,244 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تتبع حالة الجهاز - الرشيد للصيانة</title>
+    <title>تتبع الطلب - الرشيد للصيانة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
-        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 100%; max-width: 420px; text-align: center; border-top: 5px solid #1a73e8; }
-        h1 { color: #1a73e8; margin: 0 0 10px 0; font-size: 24px; }
-        .subtitle { color: #666; font-size: 14px; margin-bottom: 25px; }
-        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 15px; }
-        .info-row:last-child { border-bottom: none; }
-        .label { font-weight: bold; color: #555; }
-        .value { color: #222; font-weight: 500; }
-        .status-badge { background: #e8f0fe; color: #1a73e8; padding: 6px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin-top: 20px; font-size: 14px; }
-        .error { color: #d93025; font-weight: bold; margin-top: 20px; }
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .tracking-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 32px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .logo {
+            width: 64px; height: 64px;
+            background: var(--primary);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        h1 { color: #1e293b; font-size: 24px; font-weight: 800; }
+        .subtitle { color: #64748b; font-size: 14px; margin-top: 4px; }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 16px;
+            transition: all 0.3s;
+        }
+        
+        .info-grid {
+            display: grid;
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .info-item {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            border-right: 4px solid var(--primary);
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        
+        .money-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .money-box {
+            background: #f0fdf4;
+            padding: 16px 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .money-label { font-size: 11px; color: #166534; font-weight: 600; }
+        .money-value { font-size: 18px; color: #15803d; font-weight: 800; margin-top: 4px; }
+        
+        .token-display {
+            background: #eff6ff;
+            border: 2px dashed #bfdbfe;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 14px;
+            color: #1e40af;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .error-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: #ef4444;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>الرشيد للصيانة</h1>
-        <p class="subtitle">مرحباً بك، إليك تفاصيل جهازك:</p>
-        <div id="content"></div>
+    <div class="tracking-card" id="app">
+        <div style="text-align:center; padding:40px; color:#64748b;">جاري تحميل البيانات...</div>
     </div>
 
     <script>
-        function decodeAndShow() {
-            const params = new URLSearchParams(window.location.search);
-            const dataParam = params.get('data');
-            const contentDiv = document.getElementById('content');
+        function getStatusConfig(status) {
+            const map = {
+                'RECEIVED': { label: 'قيد الاستلام', color: '#64748b', bg: '#f1f5f9' },
+                'INSPECTING': { label: 'تحت الفحص', color: '#2563eb', bg: '#eff6ff' },
+                'REPAIRING': { label: 'تحت الصيانة', color: '#f59e0b', bg: '#fffbeb' },
+                'READY': { label: 'جاهز للتسليم', color: '#10b981', bg: '#f0fdf4' },
+                'DELIVERED': { label: 'تم التسليم', color: '#10b981', bg: '#f0fdf4' }
+            };
+            return map[status] || map['RECEIVED'];
+        }
 
-            if (!dataParam) {
-                contentDiv.innerHTML = '<p class="error">⚠️ لا توجد بيانات للعرض.<br>تأكد من مسح الكود بشكل صحيح.</p>';
+        function decodeAndRender() {
+            const params = new URLSearchParams(window.location.search);
+            const data = params.get('data');
+            const app = document.getElementById('app');
+
+            if (!data) {
+                app.innerHTML = '<div class="error-msg">⚠️ رابط التتبع غير صالح<br>يرجى مسح QR Code الصحيح</div>';
                 return;
             }
 
             try {
-                // فك التشفير: Base64 -> String -> JSON
-                // ملاحظة: نستخدم decodeURIComponent来处理特殊字符
-                const jsonString = decodeURIComponent(atob(dataParam));
-                const order = JSON.parse(jsonString);
+                const jsonStr = decodeURIComponent(atob(data));
+                const order = JSON.parse(jsonStr);
+                const statusCfg = getStatusConfig(order.status);
 
-                // عرض البيانات بشكل آمن (مع قيم افتراضية以防万一)
-                contentDiv.innerHTML = `
-                    <div class="info-row"><span class="label">الزبون:</span><span class="value">${order.customerName || order.name || 'غير محدد'}</span></div>
-                    <div class="info-row"><span class="label">الجهاز:</span><span class="value">${order.deviceModel || order.device || 'غير محدد'}</span></div>
-                    <div class="info-row"><span class="label">العطل:</span><span class="value">${order.faultDescription || order.fault || 'غير محدد'}</span></div>
-                    <div class="info-row"><span class="label">التكلفة:</span><span class="value">${order.totalCost || order.cost || 0} ليرة</span></div>
-                    <div class="info-row"><span class="label">المتبقي:</span><span class="value">${order.remainingAmount || order.remaining || 0} ليرة</span></div>
-                    <div class="status-badge">${order.status || 'قيد المعالجة'}</div>
+                app.innerHTML = `
+                    <div class="header">
+                        <div class="logo">🔧</div>
+                        <h1>الرشيد للصيانة</h1>
+                        <p class="subtitle">تتبع حالة جهازك مباشرة</p>
+                        <div class="status-badge" style="color:${statusCfg.color}; background:${statusCfg.bg}">
+                            ${statusCfg.label}
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">👤 اسم الزبون</div>
+                            <div class="info-value">${order.customerName}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">📱 رقم الهاتف</div>
+                            <div class="info-value" dir="ltr">${order.phone}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">💻 الجهاز</div>
+                            <div class="info-value">${order.deviceModel}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">🔨 العطل</div>
+                            <div class="info-value">${order.faultDescription}</div>
+                        </div>
+                        ${order.deliveryDate ? `
+                        <div class="info-item">
+                            <div class="info-label">📅 موعد التسليم</div>
+                            <div class="info-value">${order.deliveryDate}</div>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="money-section">
+                        <div class="money-box">
+                            <div class="money-label">التكلفة</div>
+                            <div class="money-value">${Number(order.totalCost).toLocaleString()} ل.س</div>
+                        </div>
+                        <div class="money-box">
+                            <div class="money-label">المدفوع</div>
+                            <div class="money-value">${Number(order.paidAmount).toLocaleString()} ل.س</div>
+                        </div>
+                        <div class="money-box" style="background:#fef2f2; border-color:#fecaca;">
+                            <div class="money-label" style="color:#991b1b">المتبقي</div>
+                            <div class="money-value" style="color:#dc2626">${Number(order.remainingAmount).toLocaleString()} ل.س</div>
+                        </div>
+                    </div>
+
+                    <div class="token-display">
+                        رمز التتبع: ${order.trackingToken}
+                    </div>
+
+                    <div class="footer">
+                        الرشيد للصيانة © 2026 | جميع الحقوق محفوظة
+                    </div>
                 `;
             } catch (e) {
-                console.error(e);
-                contentDiv.innerHTML = '<p class="error">⚠️ حدث خطأ في قراءة البيانات.<br>الرابط قد يكون تالفاً.</p>';
+                app.innerHTML = '<div class="error-msg">❌ خطأ في قراءة البيانات<br>يرجى التواصل مع المحل</div>';
             }
         }
-        
-        // تشغيل الدالة عند تحميل الصفحة
-        window.onload = decodeAndShow;
+
+        window.onload = decodeAndRender;
     </script>
 </body>
 </html>
