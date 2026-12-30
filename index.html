@@ -1,21 +1,20 @@
 # alrashid-tracking
 نظام تتبع أجهزة محل الرشيد للصيانة<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
-  <title>الرشيد للصيانة — تتبع حالة الجهاز مباشرةً</title>
+  <title>الرشيد للصيانة — تتبع حالة الجهاز</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.11);
-      --glass-strong: rgba(255, 255, 255, 0.16);
+      --glass-strong: rgba(255, 255, 255, 0.15);
       --glass-border: rgba(255, 255, 255, 0.22);
       --text-main: #F8FAFC;
       --text-muted: #CBD5E1;
@@ -23,836 +22,229 @@
       --paid-green: #34D399;
       --remain-red: #F87171;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      font-family: 'Tajawal', system-ui, sans-serif;
       background: linear-gradient(135deg, #041935 0%, #0A254E 42%, #0F4C81 78%, #0A6E8C 100%);
       background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
-      padding: 24px 16px 52px;
+      padding: 24px 16px 48px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       position: relative;
       overflow-x: hidden;
     }
-
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(78px);
-      opacity: 0.44;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .orb-1 {
-      width: 300px;
-      height: 300px;
-      background: #0EA5E9;
-      top: -90px;
-      right: -80px;
-    }
-    .orb-2 {
-      width: 320px;
-      height: 320px;
-      background: #10B981;
-      bottom: -110px;
-      left: -90px;
-      opacity: 0.3;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 720px;
-      position: relative;
-      z-index: 1;
-    }
-
-    @keyframes slideUpFade {
-      from {
-        opacity: 0;
-        transform: translateY(24px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
+    .orb { position: fixed; border-radius: 50%; filter: blur(75px); opacity: 0.45; pointer-events: none; z-index: 0; }
+    .orb-1 { width: 300px; height: 300px; background: #0EA5E9; top: -90px; right: -80px; }
+    .orb-2 { width: 320px; height: 320px; background: #10B981; bottom: -110px; left: -90px; opacity: 0.3; }
+    .container { width: 100%; max-width: 720px; position: relative; z-index: 1; }
+    @keyframes slideUpFade { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      border-radius: 24px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 20px 44px -18px rgba(2, 12, 27, 0.58);
-      animation: slideUpFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border); border-radius: 24px; padding: 20px;
+      margin-bottom: 16px; box-shadow: 0 20px 44px -18px rgba(2, 12, 27, 0.58);
+      animation: slideUpFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-
-    .hero {
-      text-align: center;
-      padding: 28px 20px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-      animation-delay: 0.04s;
-    }
-
+    .hero { text-align: center; padding: 28px 20px; background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); animation-delay: 0.04s; }
     .brand-badge {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 12px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(16, 185, 129, 0.22));
-      border: 1.5px solid rgba(255, 255, 255, 0.32);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      box-shadow: 0 10px 24px -10px rgba(14, 165, 233, 0.6);
+      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(16,185,129,0.22));
+      border: 1.5px solid rgba(255,255,255,0.32); display: flex; align-items: center; justify-content: center;
+      font-size: 32px; box-shadow: 0 10px 24px -10px rgba(14,165,233,0.6);
     }
-
-    .hero h1 {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .hero .subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .token-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 16px;
-    }
-
+    .hero h1 { font-size: 28px; font-weight: 800; }
+    .hero .subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+    .token-row { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
     .token-box {
-      padding: 8px 16px;
-      border-radius: 14px;
-      background: rgba(4, 25, 53, 0.62);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: #7DD3FC;
-      direction: ltr;
+      padding: 8px 16px; border-radius: 14px; background: rgba(4,25,53,0.62);
+      border: 1px solid rgba(56,189,248,0.45); font-family: ui-monospace, monospace;
+      font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #7DD3FC; direction: ltr;
     }
-
-    .live-banner {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
-      border-radius: 16px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      animation: slideUpFade 0.45s ease both;
-      border: 1px solid rgba(52, 211, 153, 0.48);
-      background: rgba(16, 185, 129, 0.16);
-      color: #D1FAE5;
-    }
-
-    .status-card {
-      text-align: center;
-      animation-delay: 0.12s;
-    }
-
-    .section-eyebrow {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 24px;
-      border-radius: 999px;
-      font-size: 18px;
-      font-weight: 800;
-      border: 1.5px solid transparent;
-    }
-
-    .status-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 12px currentColor;
-    }
-
-    .progress-wrap {
-      position: relative;
-      margin: 26px 0 6px;
-    }
-
-    .track {
-      position: absolute;
-      top: 11px;
-      right: 10%;
-      left: 10%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 5px;
-      z-index: 1;
-    }
-
-    .track-fill {
-      height: 5px;
-      border-radius: 5px;
-      transition: width 0.7s ease;
-    }
-
-    .steps {
-      display: flex;
-      justify-content: space-between;
-      position: relative;
-      z-index: 2;
-    }
-
-    .step {
-      width: 20%;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .step-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      margin: 0 auto 7px;
-      background: rgba(255, 255, 255, 0.22);
-      border: 3px solid #0A254E;
-      transition: transform 0.3s ease;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    @media (min-width: 600px) {
-      .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .span-full {
-        grid-column: 1 / -1;
-      }
-    }
-
-    .info-card {
-      margin-bottom: 0;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 18px;
-      transition: transform 0.25s ease, background 0.25s ease;
-    }
-
-    .info-card:hover {
-      transform: translateY(-2px);
-      background: var(--glass-strong);
-    }
-
+    .status-card { text-align: center; animation-delay: 0.12s; }
+    .section-eyebrow { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 10px; padding: 11px 24px; border-radius: 999px; font-size: 18px; font-weight: 800; border: 1.5px solid transparent; }
+    .status-dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+    .progress-wrap { position: relative; margin: 26px 0 6px; }
+    .track { position: absolute; top: 11px; right: 10%; left: 10%; height: 5px; background: rgba(255,255,255,0.18); border-radius: 5px; z-index: 1; }
+    .track-fill { height: 5px; border-radius: 5px; transition: width 0.7s ease; }
+    .steps { display: flex; justify-content: space-between; position: relative; z-index: 2; }
+    .step { width: 20%; text-align: center; font-size: 12px; color: var(--text-muted); }
+    .step-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 7px; background: rgba(255,255,255,0.22); border: 3px solid #0A254E; }
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (min-width: 600px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } .span-full { grid-column: 1 / -1; } }
+    .info-card { margin-bottom: 0; display: flex; align-items: flex-start; gap: 14px; padding: 18px; transition: transform 0.25s ease, background 0.25s ease; }
+    .info-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
     .icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 21px;
-      flex-shrink: 0;
+      width: 46px; height: 46px; border-radius: 15px; background: rgba(56,189,248,0.18);
+      border: 1px solid rgba(56,189,248,0.3); display: flex; align-items: center; justify-content: center;
+      font-size: 21px; flex-shrink: 0;
     }
-
-    .info-content {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .info-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-bottom: 3px;
-    }
-
-    .info-value {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-      word-break: break-word;
-      line-height: 1.5;
-    }
-
-    .phone-link {
-      color: #7DD3FC;
-      text-decoration: none;
-      direction: ltr;
-      display: inline-block;
-    }
-
-    .phone-link:hover {
-      text-decoration: underline;
-    }
-
-    .finance-card {
-      animation-delay: 0.38s;
-    }
-
-    .finance-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 520px) {
-      .finance-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .money-box {
-      border-radius: 18px;
-      padding: 16px 12px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .money-cost {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.36);
-    }
-
-    .money-paid {
-      background: rgba(52, 211, 153, 0.14);
-      border-color: rgba(52, 211, 153, 0.36);
-    }
-
-    .money-remain {
-      background: rgba(248, 113, 113, 0.14);
-      border-color: rgba(248, 113, 113, 0.36);
-    }
-
-    .money-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .money-value {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 6px;
-      direction: ltr;
-      display: inline-block;
-    }
-
-    .actions-card {
-      text-align: center;
-      animation-delay: 0.42s;
-    }
-
+    .info-content { min-width: 0; flex: 1; }
+    .info-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 3px; }
+    .info-value { font-size: 17px; font-weight: 700; color: var(--text-main); word-break: break-word; line-height: 1.5; }
+    .finance-card { animation-delay: 0.38s; }
+    .finance-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .finance-grid { grid-template-columns: repeat(3, 1fr); } }
+    .money-box { border-radius: 18px; padding: 16px 12px; text-align: center; border: 1px solid rgba(255,255,255,0.18); }
+    .money-cost { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.36); }
+    .money-paid { background: rgba(52,211,153,0.14); border-color: rgba(52,211,153,0.36); }
+    .money-remain { background: rgba(248,113,113,0.14); border-color: rgba(248,113,113,0.36); }
+    .money-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .money-value { font-size: 22px; font-weight: 800; margin-top: 6px; direction: ltr; display: inline-block; }
+    .error-card { text-align: center; padding: 38px 24px; }
+    .error-icon { font-size: 52px; margin-bottom: 14px; }
+    .error-card h2 { font-size: 22px; font-weight: 800; color: #FCA5A5; margin-bottom: 10px; }
+    .error-card p { font-size: 15px; color: var(--text-muted); line-height: 1.8; }
+    .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; animation: slideUpFade 0.6s ease 0.45s both; }
     .refresh-btn {
-      width: 100%;
-      padding: 14px 20px;
-      border-radius: 16px;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
-      color: #FFFFFF;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 12px 26px -12px rgba(14, 165, 233, 0.85);
-      transition: transform 0.2s ease, filter 0.2s ease;
+      display: block; width: 100%; padding: 14px; margin-top: 16px;
+      background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.4);
+      border-radius: 16px; color: #7DD3FC; font-family: 'Tajawal', sans-serif;
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
     }
-
-    .refresh-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
+    .refresh-btn:active { transform: scale(0.98); background: rgba(56,189,248,0.3); }
+    .loading-spinner {
+      width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: #38BDF8; border-radius: 50%; margin: 20px auto;
+      animation: spin 1s linear infinite;
     }
-
-    .refresh-btn:disabled {
-      opacity: 0.72;
-      cursor: wait;
-    }
-
-    .refresh-icon {
-      display: inline-block;
-    }
-
-    .refresh-btn.loading .refresh-icon {
-      animation: spin 0.7s linear infinite;
-    }
-
-    .last-updated {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 10px;
-      line-height: 1.65;
-    }
-
-    .loading-card,
-    .error-card {
-      text-align: center;
-      padding: 40px 24px;
-    }
-
-    .spinner {
-      width: 42px;
-      height: 42px;
-      margin: 0 auto 14px;
-      border: 4px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #38BDF8;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-    }
-
-    .error-icon {
-      font-size: 50px;
-      margin-bottom: 12px;
-    }
-
-    .error-card h2 {
-      font-size: 21px;
-      font-weight: 800;
-      color: #FCA5A5;
-      margin-bottom: 10px;
-    }
-
-    .error-card p {
-      font-size: 15px;
-      color: var(--text-muted);
-      line-height: 1.8;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(4, 25, 53, 0.94);
-      color: #F8FAFC;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      border-radius: 999px;
-      padding: 10px 20px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 14px 32px rgba(2, 12, 27, 0.65);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 99;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.7;
-      margin-top: 6px;
-      animation: slideUpFade 0.6s ease 0.46s both;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
-  <main class="container" id="app"></main>
-  <div class="toast" id="toast"></div>
+  <main class="container" id="app">
+    <div class="glass hero">
+      <div class="brand-badge">🔧</div>
+      <h1>الرشيد للصيانة</h1>
+      <p class="subtitle">جاري تحميل بيانات جهازك...</p>
+      <div class="loading-spinner"></div>
+    </div>
+  </main>
 
   <script>
+    // ⚠️ هام: استبدل القيم أدناه بمفاتيحك الحقيقية من Supabase Settings > API Keys
+    const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE"; 
+    const SUPABASE_ANON_KEY = "YOUR_SB_PUBLISHABLE_KEY_HERE"; 
+
     (function () {
       "use strict";
 
-      // =======================================================================
-      // إعدادات Supabase للقراءة العامة فقط (المفتاح الجديد Publishable Key)
-      // هام جداً: لا تضع أبداً SUPABASE_WRITE_SECRET (sb_secret_...) هنا!
-      // =======================================================================
-      const SUPABASE_URL = "YOUR_SUPABASE_URL";
-      const SUPABASE_ANON_KEY = "sb_publishable_YOUR_KEY_HERE";
-
-      let toastTimer = null;
-
-      function isConfigured() {
-        return (
-          SUPABASE_URL.startsWith("https://") &&
-          !SUPABASE_URL.includes("YOUR_") &&
-          SUPABASE_ANON_KEY.length > 20 &&
-          !SUPABASE_ANON_KEY.includes("YOUR_KEY_HERE")
-        );
-      }
-
       function escapeHtml(value) {
         return String(value == null ? "" : value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function showToast(message) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = message;
-        el.classList.add("show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.remove("show");
-        }, 2800);
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
 
       function getStatusMeta(rawStatus) {
         const st = String(rawStatus || "RECEIVED").toUpperCase();
         switch (st) {
-          case "DELIVERED":
-            return { label: "تم التسليم", color: "#10B981", step: 4 };
-          case "READY":
-            return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
-          case "REPAIRING":
-            return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
-          case "INSPECTING":
-            return { label: "تحت الفحص", color: "#818CF8", step: 1 };
-          case "RECEIVED":
-          default:
-            return { label: "قيد الاستلام", color: "#94A3B8", step: 0 };
+          case "DELIVERED":  return { label: "تم التسليم", color: "#10B981", step: 4 };
+          case "READY":      return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
+          case "REPAIRING":  return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
+          case "INSPECTING": return { label: "تحت الفحص", color: "#818CF8", step: 1 };
+          default:           return { label: "تم الاستلام", color: "#94A3B8", step: 0 };
         }
       }
 
       function formatAmount(value) {
         const num = Number(value);
-        if (isNaN(num)) return "0";
-        return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        return isNaN(num) ? "0" : num.toLocaleString("en-US", { maximumFractionDigits: 2 });
       }
 
-      function formatTimestamp(isoString) {
-        if (!isoString) return "غير معروف";
-        try {
-          const dt = new Date(isoString);
-          if (isNaN(dt.getTime())) return isoString;
-          return dt.toLocaleString("ar-EG", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-          });
-        } catch (e) {
-          return isoString;
-        }
-      }
-
-      // جلب البيانات الحية مباشرة من Supabase PostgREST API باستخدام المفتاح الجديد (sb_publishable_...)
-      // مهم: المفاتيح الجديدة ليست JWT لذا تُرسل في ترويسة `apikey` فقط (بدون Authorization: Bearer)
-      async function fetchOrderByToken(token) {
-        const cleanUrl = SUPABASE_URL.replace(/\/+$/, "");
-        const endpoint =
-          cleanUrl +
-          "/rest/v1/repair_orders?tracking_token=eq." +
-          encodeURIComponent(token) +
-          "&select=*&_ts=" +
-          Date.now();
-
-        const headers = {
-          apikey: SUPABASE_ANON_KEY,
-          "Cache-Control": "no-cache"
-        };
-        // توافق تلقائي إذا كان المفتاح JWT قديماً، بينما يُرسل sb_publishable_ في apikey فقط
-        if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
-          headers.Authorization = "Bearer " + SUPABASE_ANON_KEY;
-        }
-
-        const response = await fetch(endpoint, {
-          method: "GET",
-          cache: "no-store",
-          headers: headers
-        });
-
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
-
-        const rows = await response.json();
-        if (!Array.isArray(rows) || rows.length === 0) {
-          return null;
-        }
-        return rows[0];
-      }
-
-      function renderLoading(token) {
+      function renderError(title, message) {
         document.getElementById("app").innerHTML = `
-          <section class="glass hero">
-            <div class="brand-badge">🔧</div>
-            <h1>الرشيد للصيانة</h1>
-            <p class="subtitle">نظام التتبع المباشر لصيانة الهواتف واللابتوبات</p>
-            ${token ? `<div class="token-row"><span class="token-box">${escapeHtml(token)}</span></div>` : ""}
-          </section>
-          <section class="glass loading-card">
-            <div class="spinner"></div>
-            <div style="font-size:16px;font-weight:700;">جارٍ جلب أحدث حالة لجهازك مباشرةً...</div>
-          </section>
-        `;
+          <section class="glass hero"><div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1><p class="subtitle">نظام التتبع المباشر</p></section>
+          <section class="glass error-card"><div class="error-icon">⚠️</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p></section>`;
       }
 
-      function renderError(title, message, token) {
-        document.getElementById("app").innerHTML = `
-          <section class="glass hero">
-            <div class="brand-badge">🔧</div>
-            <h1>الرشيد للصيانة</h1>
-            <p class="subtitle">نظام التتبع المباشر لصيانة الهواتف واللابتوبات</p>
-            ${token ? `<div class="token-row"><span class="token-box">${escapeHtml(token)}</span></div>` : ""}
-          </section>
-          <section class="glass error-card">
-            <div class="error-icon">📡</div>
-            <h2>${escapeHtml(title)}</h2>
-            <p>${escapeHtml(message)}</p>
-          </section>
-          <section class="glass actions-card">
-            <button type="button" class="refresh-btn" id="refreshBtn">
-              <span class="refresh-icon">🔄</span>
-              <span>إعادة المحاولة</span>
-            </button>
-          </section>
-        `;
-        bindRefresh();
-      }
-
-      function renderOrder(row) {
-        const status = getStatusMeta(row.status);
+      function renderOrder(order) {
+        const status = getStatusMeta(order.status);
         const stageNames = ["استلام", "فحص", "صيانة", "جاهز", "تم التسليم"];
         const progressPercent = Math.round((status.step / 4) * 100);
-
-        const stepsHtml = stageNames
-          .map(function (name, idx) {
-            const isActive = idx <= status.step;
-            const isCurrent = idx === status.step;
-            return `
-              <div class="step" style="color:${isCurrent ? status.color : isActive ? "#FFFFFF" : "#94A3B8"};font-weight:${isCurrent ? "800" : "500"};">
-                <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
-                <span>${name}</span>
-              </div>
-            `;
-          })
-          .join("");
-
-        const safePhone = escapeHtml(row.phone || "");
-        const telHref = String(row.phone || "").replace(/[^0-9+]/g, "");
+        const stepsHtml = stageNames.map(function (name, idx) {
+          const isActive = idx <= status.step;
+          const isCurrent = idx === status.step;
+          return `<div class="step" style="color:${isCurrent ? status.color : (isActive ? "#FFFFFF" : "#94A3B8")};font-weight:${isCurrent ? "800" : "500"};">
+            <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
+            <span>${name}</span></div>`;
+        }).join("");
 
         document.getElementById("app").innerHTML = `
           <section class="glass hero">
-            <div class="brand-badge">🔧</div>
-            <h1>الرشيد للصيانة</h1>
-            <p class="subtitle">رابط تتبع واحد ثابت يتحدث مباشرةً</p>
-            <div class="token-row">
-              <span class="token-box">${escapeHtml(row.tracking_token || "-")}</span>
-            </div>
+            <div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1>
+            <p class="subtitle">نظام التتبع المباشر لحالة الصيانة</p>
+            <div class="token-row"><span class="token-box">${escapeHtml(order.tracking_token || "-")}</span></div>
           </section>
-
-          <div class="live-banner">
-            <span>🟢</span>
-            <span>متصل مباشر — يعرض أحدث حالة للجهاز من قاعدة البيانات الآن</span>
-          </div>
-
           <section class="glass status-card">
             <div class="section-eyebrow">الحالة الحالية للجهاز</div>
             <div class="status-badge" style="color:${status.color};background:${status.color}22;border-color:${status.color}66;">
-              <span class="status-dot"></span>
-              <span>${escapeHtml(status.label)}</span>
+              <span class="status-dot"></span><span>${escapeHtml(status.label)}</span>
             </div>
             <div class="progress-wrap">
-              <div class="track">
-                <div class="track-fill" style="width:${progressPercent}%;background:${status.color};"></div>
-              </div>
+              <div class="track"><div class="track-fill" style="width:${progressPercent}%;background:${status.color};"></div></div>
               <div class="steps">${stepsHtml}</div>
             </div>
           </section>
-
           <section class="cards-grid">
-            <div class="glass info-card" style="animation-delay:0.18s;">
-              <div class="icon-box">👤</div>
-              <div class="info-content">
-                <div class="info-label">اسم الزبون</div>
-                <div class="info-value">${escapeHtml(row.customer_name || "غير محدد")}</div>
-              </div>
-            </div>
-
-            <div class="glass info-card" style="animation-delay:0.22s;">
-              <div class="icon-box">📞</div>
-              <div class="info-content">
-                <div class="info-label">رقم الهاتف</div>
-                <div class="info-value">
-                  ${telHref ? `<a class="phone-link" href="tel:${escapeHtml(telHref)}">${safePhone}</a>` : safePhone || "غير محدد"}
-                </div>
-              </div>
-            </div>
-
-            <div class="glass info-card" style="animation-delay:0.26s;">
-              <div class="icon-box">📱</div>
-              <div class="info-content">
-                <div class="info-label">الجهاز والموديل</div>
-                <div class="info-value">${escapeHtml(row.device_model || "غير محدد")}</div>
-              </div>
-            </div>
-
-            <div class="glass info-card" style="animation-delay:0.30s;">
-              <div class="icon-box">📅</div>
-              <div class="info-content">
-                <div class="info-label">موعد التسليم المتوقع</div>
-                <div class="info-value" dir="ltr" style="text-align:right;">${escapeHtml(row.delivery_date || "غير محدد")}</div>
-              </div>
-            </div>
-
-            <div class="glass info-card span-full" style="animation-delay:0.34s;">
-              <div class="icon-box">🛠️</div>
-              <div class="info-content">
-                <div class="info-label">وصف العطل</div>
-                <div class="info-value">${escapeHtml(row.fault_description || "لم يتم تسجيل وصف للعطل")}</div>
-              </div>
-            </div>
+            <div class="glass info-card" style="animation-delay:0.18s;"><div class="icon-box">👤</div><div class="info-content"><div class="info-label">اسم الزبون</div><div class="info-value">${escapeHtml(order.customer_name || "غير محدد")}</div></div></div>
+            <div class="glass info-card" style="animation-delay:0.22s;"><div class="icon-box">📞</div><div class="info-content"><div class="info-label">رقم الهاتف</div><div class="info-value" dir="ltr">${escapeHtml(order.phone || "غير محدد")}</div></div></div>
+            <div class="glass info-card" style="animation-delay:0.26s;"><div class="icon-box">📱</div><div class="info-content"><div class="info-label">الجهاز والموديل</div><div class="info-value">${escapeHtml(order.device_model || "غير محدد")}</div></div></div>
+            <div class="glass info-card" style="animation-delay:0.30s;"><div class="icon-box">📅</div><div class="info-content"><div class="info-label">موعد التسليم المتوقع</div><div class="info-value" dir="ltr" style="text-align:right;">${escapeHtml(order.delivery_date || "غير محدد")}</div></div></div>
+            <div class="glass info-card span-full" style="animation-delay:0.34s;"><div class="icon-box">🛠️</div><div class="info-content"><div class="info-label">وصف العطل</div><div class="info-value">${escapeHtml(order.fault_description || "لم يتم تسجيل وصف للعطل")}</div></div></div>
           </section>
-
           <section class="glass finance-card">
             <div class="section-eyebrow" style="margin-bottom:14px;">الملخص المالي</div>
             <div class="finance-grid">
-              <div class="money-box money-cost">
-                <div class="money-label">التكلفة الإجمالية</div>
-                <div class="money-value" style="color:var(--cost-blue);">${formatAmount(row.total_cost)}</div>
-              </div>
-              <div class="money-box money-paid">
-                <div class="money-label">المبلغ المدفوع</div>
-                <div class="money-value" style="color:var(--paid-green);">${formatAmount(row.paid_amount)}</div>
-              </div>
-              <div class="money-box money-remain">
-                <div class="money-label">المبلغ المتبقي</div>
-                <div class="money-value" style="color:var(--remain-red);">${formatAmount(row.remaining_amount)}</div>
-              </div>
+              <div class="money-box money-cost"><div class="money-label">التكلفة الإجمالية</div><div class="money-value" style="color:var(--cost-blue);">${formatAmount(order.total_cost)}</div></div>
+              <div class="money-box money-paid"><div class="money-label">المبلغ المدفوع</div><div class="money-value" style="color:var(--paid-green);">${formatAmount(order.paid_amount)}</div></div>
+              <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:var(--remain-red);">${formatAmount(order.remaining_amount)}</div></div>
             </div>
           </section>
-
-          <section class="glass actions-card">
-            <button type="button" class="refresh-btn" id="refreshBtn">
-              <span class="refresh-icon">🔄</span>
-              <span>تحديث الحالة</span>
-            </button>
-            <div class="last-updated">
-              آخر تحديث في المركز: <strong>${escapeHtml(formatTimestamp(row.updated_at))}</strong>
-              <br />
-              احتفظ بهذا الرابط؛ يعرض دائماً أحدث حالة (حتى لو تم تعديل المرحلة للأمام أو للخلف).
-            </div>
-          </section>
-
-          <p class="footer-note">
-            شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong>
-          </p>
-        `;
-
-        bindRefresh();
+          <button class="refresh-btn" onclick="fetchOrderData()">🔄 تحديث الحالة يدوياً</button>
+          <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من قاعدة البيانات بدون تخزين محلي.</p>`;
       }
 
-      function bindRefresh() {
-        const btn = document.getElementById("refreshBtn");
-        if (!btn) return;
-        btn.addEventListener("click", async function () {
-          btn.disabled = true;
-          btn.classList.add("loading");
-          const ok = await loadTrackingPage(true);
-          if (ok) {
-            showToast("تم جلب أحدث حالة من المركز بنجاح");
-          }
-        });
-      }
-
-      async function loadTrackingPage(isManual) {
+      async function fetchOrderData() {
         const params = new URLSearchParams(window.location.search);
-        const token = (params.get("token") || "").trim();
-
+        const token = params.get("token");
+        
         if (!token) {
-          renderError(
-            "رابط التتبع غير مكتمل",
-            "لم يتم العثور على رمز التتبع (?token=...). يرجى مسح رمز QR الموجود على إيصال الصيانة مرة أخرى.",
-            ""
-          );
-          return false;
-        }
-
-        if (!isConfigured()) {
-          renderError(
-            "إعدادات الربط السحابي غير مكتملة",
-            "يرجى إضافة SUPABASE_URL و SUPABASE_ANON_KEY أعلى ملف index.html ثم إعادة رفع الصفحة.",
-            token
-          );
-          return false;
-        }
-
-        if (!isManual) {
-          renderLoading(token);
+          renderError("رابط غير صالح", "يرجى التأكد من مسح رمز QR الصحيح الذي يحتوي على رمز التتبع.");
+          return;
         }
 
         try {
-          const row = await fetchOrderByToken(token);
-          if (!row) {
-            renderError(
-              "لم يتم العثور على الطلب",
-              "لا يوجد سجل مطابق لرمز التتبع الحالي بعد. يرجى التأكد من مزامنة الطلب من التطبيق أو مسح الكود مرة أخرى.",
-              token
-            );
-            return false;
+          const response = await fetch(`${SUPABASE_URL}/rest/v1/repair_orders?tracking_token=eq.${token}&select=*`, {
+            method: "GET",
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+              "Accept": "application/json"
+            },
+            cache: "no-store"
+          });
+
+          if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+          
+          const data = await response.json();
+          if (!data || data.length === 0) {
+            renderError("طلب غير موجود", "لم يتم العثور على طلب بهذا الرمز. تأكد من صحة الرمز أو تواصل مع المحل.");
+            return;
           }
-          renderOrder(row);
-          return true;
+
+          renderOrder(data[0]);
         } catch (err) {
-          renderError(
-            "تعذر الاتصال بالخادم",
-            "يرجى التحقق من اتصالك بالإنترنت أو إعادة مسح رمز QR والمحاولة مرة أخرى.",
-            token
-          );
-          return false;
+          console.error(err);
+          renderError("خطأ في الاتصال", "تعذر جلب البيانات من الخادم. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.");
         }
       }
 
-      loadTrackingPage(false);
+      // بدء التحميل عند فتح الصفحة
+      fetchOrderData();
     })();
   </script>
 </body>
