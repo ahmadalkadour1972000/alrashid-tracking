@@ -9,7 +9,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
-  <title>الرشيد للصيانة — تتبع حالة الجهاز</title>
+  <title>الرشيد للصيانة — تتبع حالة الجهاز مباشرةً</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -23,14 +23,9 @@
       --cost-blue: #38BDF8;
       --paid-green: #34D399;
       --remain-red: #F87171;
-      --warn-amber: #FBBF24;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
@@ -46,7 +41,6 @@
       overflow-x: hidden;
     }
 
-    /* كرات ضوئية خلفية لتعزيز تأثير Glassmorphism */
     .orb {
       position: fixed;
       border-radius: 50%;
@@ -55,41 +49,15 @@
       pointer-events: none;
       z-index: 0;
     }
-    .orb-1 {
-      width: 300px;
-      height: 300px;
-      background: #0EA5E9;
-      top: -90px;
-      right: -80px;
-    }
-    .orb-2 {
-      width: 320px;
-      height: 320px;
-      background: #10B981;
-      bottom: -110px;
-      left: -90px;
-      opacity: 0.3;
-    }
+    .orb-1 { width: 300px; height: 300px; background: #0EA5E9; top: -90px; right: -80px; }
+    .orb-2 { width: 320px; height: 320px; background: #10B981; bottom: -110px; left: -90px; opacity: 0.3; }
 
-    .container {
-      width: 100%;
-      max-width: 720px;
-      position: relative;
-      z-index: 1;
-    }
+    .container { width: 100%; max-width: 720px; position: relative; z-index: 1; }
 
-    /* أنيميشن دخول ناعم (Slide Up Fade In) */
     @keyframes slideUpFade {
-      from {
-        opacity: 0;
-        transform: translateY(24px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
     @keyframes spin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -115,473 +83,102 @@
     }
 
     .brand-badge {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 12px;
-      border-radius: 20px;
+      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(16, 185, 129, 0.22));
       border: 1.5px solid rgba(255, 255, 255, 0.32);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
       box-shadow: 0 10px 24px -10px rgba(14, 165, 233, 0.6);
     }
 
-    .hero h1 {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .hero .subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: 0.2px; }
+    .hero .subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
 
     .token-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 16px;
+      display: inline-flex; align-items: center; gap: 10px;
+      flex-wrap: wrap; justify-content: center; margin-top: 16px;
     }
-
     .token-box {
-      padding: 8px 16px;
-      border-radius: 14px;
-      background: rgba(4, 25, 53, 0.62);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 8px 16px; border-radius: 14px;
+      background: rgba(4, 25, 53, 0.62); border: 1px solid rgba(56, 189, 248, 0.45);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: #7DD3FC;
-      direction: ltr;
+      font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #7DD3FC; direction: ltr;
     }
 
-    .id-chip {
-      padding: 8px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      font-weight: 700;
-      direction: ltr;
+    .live-banner {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 16px; font-size: 13px; font-weight: 700;
+      margin-bottom: 16px; animation: slideUpFade 0.45s ease both;
+      border: 1px solid rgba(52, 211, 153, 0.48); background: rgba(16, 185, 129, 0.16); color: #D1FAE5;
     }
 
-    /* شريط مصدر البيانات والذاكرة المحلية */
-    .source-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px 16px;
-      border-radius: 16px;
-      font-size: 13px;
-      line-height: 1.6;
-      margin-bottom: 16px;
-      animation: slideUpFade 0.45s ease both;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(14, 165, 233, 0.14);
-      color: #E0F2FE;
-    }
-
-    .source-banner.banner-cached {
-      border-color: rgba(251, 191, 36, 0.45);
-      background: rgba(245, 158, 11, 0.15);
-      color: #FEF3C7;
-    }
-
-    .source-banner.banner-fresh {
-      border-color: rgba(52, 211, 153, 0.45);
-      background: rgba(16, 185, 129, 0.14);
-      color: #D1FAE5;
-    }
-
-    .banner-text {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 200px;
-    }
-
-    .banner-action-btn {
-      background: rgba(255, 255, 255, 0.18);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-
-    .banner-action-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    /* شريط التبديل بين الطلبات المحفوظة */
-    .saved-switcher {
-      padding: 14px 16px;
-      animation-delay: 0.08s;
-    }
-
-    .saved-switcher-title {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .saved-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .saved-chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #E2E8F0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      direction: ltr;
-      transition: all 0.2s ease;
-    }
-
-    .saved-chip.active {
-      background: rgba(56, 189, 248, 0.28);
-      border-color: #38BDF8;
-      color: #FFFFFF;
-    }
-
-    .saved-chip:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    /* بطاقة الحالة وشريط التقدم */
-    .status-card {
-      text-align: center;
-      animation-delay: 0.12s;
-    }
-
-    .section-eyebrow {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
+    .status-card { text-align: center; animation-delay: 0.12s; }
+    .section-eyebrow { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
     .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 24px;
-      border-radius: 999px;
-      font-size: 18px;
-      font-weight: 800;
-      border: 1.5px solid transparent;
+      display: inline-flex; align-items: center; gap: 10px; padding: 11px 24px;
+      border-radius: 999px; font-size: 18px; font-weight: 800; border: 1.5px solid transparent;
     }
+    .status-dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
 
-    .status-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 12px currentColor;
-    }
+    .progress-wrap { position: relative; margin: 26px 0 6px; }
+    .track { position: absolute; top: 11px; right: 10%; left: 10%; height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 5px; z-index: 1; }
+    .track-fill { height: 5px; border-radius: 5px; transition: width 0.7s ease; }
+    .steps { display: flex; justify-content: space-between; position: relative; z-index: 2; }
+    .step { width: 20%; text-align: center; font-size: 12px; color: var(--text-muted); }
+    .step-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 7px; background: rgba(255, 255, 255, 0.22); border: 3px solid #0A254E; transition: transform 0.3s ease; }
 
-    .progress-wrap {
-      position: relative;
-      margin: 26px 0 6px;
-    }
-
-    .track {
-      position: absolute;
-      top: 11px;
-      right: 10%;
-      left: 10%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 5px;
-      z-index: 1;
-    }
-
-    .track-fill {
-      height: 5px;
-      border-radius: 5px;
-      transition: width 0.7s ease;
-    }
-
-    .steps {
-      display: flex;
-      justify-content: space-between;
-      position: relative;
-      z-index: 2;
-    }
-
-    .step {
-      width: 20%;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .step-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      margin: 0 auto 7px;
-      background: rgba(255, 255, 255, 0.22);
-      border: 3px solid #0A254E;
-      transition: transform 0.3s ease;
-    }
-
-    /* شبكة بطاقات المعلومات المنفصلة */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
     @media (min-width: 600px) {
-      .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .span-full {
-        grid-column: 1 / -1;
-      }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .span-full { grid-column: 1 / -1; }
     }
+    .info-card { margin-bottom: 0; display: flex; align-items: flex-start; gap: 14px; padding: 18px; transition: transform 0.25s ease, background 0.25s ease; }
+    .info-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
+    .icon-box { width: 46px; height: 46px; border-radius: 15px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.3); display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
+    .info-content { min-width: 0; flex: 1; }
+    .info-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 3px; }
+    .info-value { font-size: 17px; font-weight: 700; color: var(--text-main); word-break: break-word; line-height: 1.5; }
+    .phone-link { color: #7DD3FC; text-decoration: none; direction: ltr; display: inline-block; }
+    .phone-link:hover { text-decoration: underline; }
 
-    .info-card {
-      margin-bottom: 0;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 18px;
-      transition: transform 0.25s ease, background 0.25s ease;
-    }
+    .finance-card { animation-delay: 0.38s; }
+    .finance-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 520px) { .finance-grid { grid-template-columns: repeat(3, 1fr); } }
+    .money-box { border-radius: 18px; padding: 16px 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.18); }
+    .money-cost { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.36); }
+    .money-paid { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.36); }
+    .money-remain { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.36); }
+    .money-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .money-value { font-size: 22px; font-weight: 800; margin-top: 6px; direction: ltr; display: inline-block; }
 
-    .info-card:hover {
-      transform: translateY(-2px);
-      background: var(--glass-strong);
-    }
-
-    .icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 21px;
-      flex-shrink: 0;
-    }
-
-    .info-content {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .info-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-bottom: 3px;
-    }
-
-    .info-value {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-      word-break: break-word;
-      line-height: 1.5;
-    }
-
-    .phone-link {
-      color: #7DD3FC;
-      text-decoration: none;
-      direction: ltr;
-      display: inline-block;
-    }
-
-    .phone-link:hover {
-      text-decoration: underline;
-    }
-
-    /* القسم المالي */
-    .finance-card {
-      animation-delay: 0.38s;
-    }
-
-    .finance-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 520px) {
-      .finance-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .money-box {
-      border-radius: 18px;
-      padding: 16px 12px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .money-cost {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.36);
-    }
-
-    .money-paid {
-      background: rgba(52, 211, 153, 0.14);
-      border-color: rgba(52, 211, 153, 0.36);
-    }
-
-    .money-remain {
-      background: rgba(248, 113, 113, 0.14);
-      border-color: rgba(248, 113, 113, 0.36);
-    }
-
-    .money-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .money-value {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 6px;
-      direction: ltr;
-      display: inline-block;
-    }
-
-    /* زر تحديث الحالة اليدوي */
-    .actions-card {
-      text-align: center;
-      animation-delay: 0.42s;
-    }
-
+    .actions-card { text-align: center; animation-delay: 0.42s; }
     .refresh-btn {
-      width: 100%;
-      padding: 14px 20px;
-      border-radius: 16px;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
-      color: #FFFFFF;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 12px 26px -12px rgba(14, 165, 233, 0.85);
-      transition: transform 0.2s ease, filter 0.2s ease;
+      width: 100%; padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%); color: #FFFFFF;
+      font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 12px 26px -12px rgba(14, 165, 233, 0.85); transition: transform 0.2s ease, filter 0.2s ease;
     }
+    .refresh-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .refresh-btn:disabled { opacity: 0.72; cursor: wait; }
+    .refresh-icon { display: inline-block; }
+    .refresh-btn.loading .refresh-icon { animation: spin 0.7s linear infinite; }
+    .last-updated { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.65; }
 
-    .refresh-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    .refresh-btn:active {
-      transform: translateY(1px);
-    }
-
-    .refresh-icon {
-      display: inline-block;
-    }
-
-    .refresh-btn.loading .refresh-icon {
-      animation: spin 0.7s linear infinite;
-    }
-
-    .last-updated {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 10px;
-      line-height: 1.6;
-    }
-
-    .error-card {
-      text-align: center;
-      padding: 38px 24px;
-    }
-
-    .error-icon {
-      font-size: 52px;
-      margin-bottom: 14px;
-    }
-
-    .error-card h2 {
-      font-size: 22px;
-      font-weight: 800;
-      color: #FCA5A5;
-      margin-bottom: 10px;
-    }
-
-    .error-card p {
-      font-size: 15px;
-      color: var(--text-muted);
-      line-height: 1.8;
-    }
+    .loading-card, .error-card { text-align: center; padding: 40px 24px; }
+    .spinner { width: 42px; height: 42px; margin: 0 auto 14px; border: 4px solid rgba(255, 255, 255, 0.2); border-top-color: #38BDF8; border-radius: 50%; animation: spin 0.85s linear infinite; }
+    .error-icon { font-size: 50px; margin-bottom: 12px; }
+    .error-card h2 { font-size: 21px; font-weight: 800; color: #FCA5A5; margin-bottom: 10px; }
+    .error-card p { font-size: 15px; color: var(--text-muted); line-height: 1.8; }
 
     .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(4, 25, 53, 0.94);
-      color: #F8FAFC;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      border-radius: 999px;
-      padding: 10px 20px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 14px 32px rgba(2, 12, 27, 0.65);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 99;
-      white-space: nowrap;
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(4, 25, 53, 0.94); color: #F8FAFC; border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 999px; padding: 10px 20px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 14px 32px rgba(2, 12, 27, 0.65); opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease; z-index: 99; white-space: nowrap;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .footer-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.7;
-      margin-top: 6px;
-      animation: slideUpFade 0.6s ease 0.46s both;
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; animation: slideUpFade 0.6s ease 0.46s both; }
   </style>
 </head>
 <body>
@@ -594,9 +191,23 @@
     (function () {
       "use strict";
 
-      const STORAGE_PREFIX = "alrasheed_order_";
-      const LAST_TOKEN_KEY = "alrasheed_last_token";
+      // =======================================================================
+      // إعدادات Supabase للقراءة العامة فقط (ANON KEY محمي بسياسة RLS)
+      // هام جداً: لا تضع أبداً SUPABASE_WRITE_SECRET أو service_role هنا!
+      // =======================================================================
+      const SUPABASE_URL = "YOUR_SUPABASE_URL";
+      const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
       let toastTimer = null;
+
+      function isConfigured() {
+        return (
+          SUPABASE_URL.startsWith("https://") &&
+          !SUPABASE_URL.includes("YOUR_") &&
+          SUPABASE_ANON_KEY.length > 20 &&
+          !SUPABASE_ANON_KEY.includes("YOUR_")
+        );
+      }
 
       function escapeHtml(value) {
         return String(value == null ? "" : value)
@@ -613,52 +224,18 @@
         el.textContent = message;
         el.classList.add("show");
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.remove("show");
-        }, 2800);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2800);
       }
 
-      // فك التشفير المتوافق مع Kotlin:
-      // 1. Base64 URL-safe -> بايتات
-      // 2. TextDecoder('utf-8')
-      // 3. decodeURIComponent() مع تحويل + إلى مسافة لعكس URLEncoder.encode(json, "UTF-8")
-      function decodeBase64UrlSafe(input) {
-        let base64 = String(input || "")
-          .trim()
-          .replace(/ /g, "+")
-          .replace(/-/g, "+")
-          .replace(/_/g, "/")
-          .replace(/\s/g, "");
-        while (base64.length % 4 !== 0) {
-          base64 += "=";
-        }
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        const decodedText = new TextDecoder("utf-8").decode(bytes).trim();
-        if (decodedText.startsWith("%7B") || decodedText.startsWith("%7b")) {
-          return decodeURIComponent(decodedText.replace(/\+/g, " "));
-        }
-        return decodedText;
-      }
-
-      // ألوان ديناميكية للحالات وترتيب التقدم
       function getStatusMeta(rawStatus) {
         const st = String(rawStatus || "RECEIVED").toUpperCase();
         switch (st) {
-          case "DELIVERED":
-            return { label: "تم التسليم", color: "#10B981", step: 4 };
-          case "READY":
-            return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
-          case "REPAIRING":
-            return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
-          case "INSPECTING":
-            return { label: "تحت الفحص", color: "#818CF8", step: 1 };
+          case "DELIVERED": return { label: "تم التسليم", color: "#10B981", step: 4 };
+          case "READY": return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
+          case "REPAIRING": return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
+          case "INSPECTING": return { label: "تحت الفحص", color: "#818CF8", step: 1 };
           case "RECEIVED":
-          default:
-            return { label: "تم الاستلام", color: "#94A3B8", step: 0 };
+          default: return { label: "قيد الاستلام", color: "#94A3B8", step: 0 };
         }
       }
 
@@ -672,148 +249,81 @@
         if (!isoString) return "غير معروف";
         try {
           const dt = new Date(isoString);
-          if (isNaN(dt.getTime())) return "غير معروف";
+          if (isNaN(dt.getTime())) return isoString;
           return dt.toLocaleString("ar-EG", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit"
+            year: "numeric", month: "short", day: "numeric",
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
           });
         } catch (e) {
           return isoString;
         }
       }
 
-      // دوال آمنة للتعامل مع LocalStorage (لا تنهار في وضع التصفح الخفي)
-      function safeGetItem(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (e) {
-          return null;
-        }
-      }
+      // جلب البيانات الحية مباشرة من Supabase PostgREST API بدون أي LocalStorage
+      async function fetchOrderByToken(token) {
+        const cleanUrl = SUPABASE_URL.replace(/\/+$/, "");
+        const endpoint =
+          cleanUrl +
+          "/rest/v1/repair_orders?tracking_token=eq." +
+          encodeURIComponent(token) +
+          "&select=*&_ts=" +
+          Date.now();
 
-      function safeSetItem(key, value) {
-        try {
-          window.localStorage.setItem(key, value);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function getStorageKey(token) {
-        return STORAGE_PREFIX + String(token || "").trim();
-      }
-
-      function saveOrderToStorage(orderData) {
-        if (!orderData || !orderData.trackingToken) return null;
-        const token = String(orderData.trackingToken).trim();
-        const record = {
-          order: orderData,
-          statusRank: getStatusMeta(orderData.status).step,
-          savedAt: new Date().toISOString()
-        };
-        safeSetItem(getStorageKey(token), JSON.stringify(record));
-        safeSetItem(LAST_TOKEN_KEY, token);
-        return record;
-      }
-
-      function loadOrderFromStorage(token) {
-        if (!token) return null;
-        const raw = safeGetItem(getStorageKey(token));
-        if (!raw) return null;
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.order && typeof parsed.order === "object") {
-            return parsed;
+        const response = await fetch(endpoint, {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY,
+            "Cache-Control": "no-cache"
           }
-          // توافق عكسي إذا كانت البيانات المخزنة سابقاً كائن Order مباشرةً
-          if (parsed && parsed.trackingToken) {
-            return {
-              order: parsed,
-              statusRank: getStatusMeta(parsed.status).step,
-              savedAt: null
-            };
-          }
-        } catch (e) {
-          return null;
-        }
-        return null;
-      }
-
-      function getAllSavedRecords() {
-        const list = [];
-        try {
-          for (let i = 0; i < window.localStorage.length; i++) {
-            const key = window.localStorage.key(i);
-            if (key && key.startsWith(STORAGE_PREFIX)) {
-              const token = key.slice(STORAGE_PREFIX.length);
-              const rec = loadOrderFromStorage(token);
-              if (rec && rec.order && rec.order.trackingToken) {
-                list.push(rec);
-              }
-            }
-          }
-        } catch (e) {
-          return [];
-        }
-        list.sort(function (a, b) {
-          const ta = a.savedAt ? new Date(a.savedAt).getTime() : 0;
-          const tb = b.savedAt ? new Date(b.savedAt).getTime() : 0;
-          return tb - ta;
         });
-        return list;
+
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const rows = await response.json();
+        return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
       }
 
-      function loadLatestSavedRecord(preferredToken) {
-        if (preferredToken) {
-          const matched = loadOrderFromStorage(preferredToken);
-          if (matched) return matched;
-        }
-        const lastToken = safeGetItem(LAST_TOKEN_KEY);
-        if (lastToken) {
-          const lastRec = loadOrderFromStorage(lastToken);
-          if (lastRec) return lastRec;
-        }
-        const all = getAllSavedRecords();
-        return all.length > 0 ? all[0] : null;
-      }
-
-      function isValidOrderObject(obj) {
-        return !!(
-          obj &&
-          typeof obj === "object" &&
-          (obj.trackingToken || obj.customerName || obj.deviceModel)
-        );
-      }
-
-      function renderError(title, message) {
+      function renderLoading(token) {
         document.getElementById("app").innerHTML = `
           <section class="glass hero">
             <div class="brand-badge">🔧</div>
             <h1>الرشيد للصيانة</h1>
             <p class="subtitle">نظام التتبع المباشر لصيانة الهواتف واللابتوبات</p>
+            ${token ? `<div class="token-row"><span class="token-box">${escapeHtml(token)}</span></div>` : ""}
+          </section>
+          <section class="glass loading-card">
+            <div class="spinner"></div>
+            <div style="font-size:16px;font-weight:700;">جارٍ جلب أحدث حالة لجهازك مباشرةً...</div>
+          </section>
+        `;
+      }
+
+      function renderError(title, message, token) {
+        document.getElementById("app").innerHTML = `
+          <section class="glass hero">
+            <div class="brand-badge">🔧</div>
+            <h1>الرشيد للصيانة</h1>
+            <p class="subtitle">نظام التتبع المباشر لصيانة الهواتف واللابتوبات</p>
+            ${token ? `<div class="token-row"><span class="token-box">${escapeHtml(token)}</span></div>` : ""}
           </section>
           <section class="glass error-card">
-            <div class="error-icon">⚠️</div>
+            <div class="error-icon">📡</div>
             <h2>${escapeHtml(title)}</h2>
             <p>${escapeHtml(message)}</p>
           </section>
           <section class="glass actions-card">
             <button type="button" class="refresh-btn" id="refreshBtn">
               <span class="refresh-icon">🔄</span>
-              <span>تحديث الحالة</span>
+              <span>إعادة المحاولة</span>
             </button>
           </section>
         `;
-        attachRefreshListener();
+        bindRefresh();
       }
 
-      function renderOrder(order, options) {
-        const opts = options || {};
-        const status = getStatusMeta(order.status);
+      function renderOrder(row) {
+        const status = getStatusMeta(row.status);
         const stageNames = ["استلام", "فحص", "صيانة", "جاهز", "تم التسليم"];
         const progressPercent = Math.round((status.step / 4) * 100);
 
@@ -821,67 +331,30 @@
           const isActive = idx <= status.step;
           const isCurrent = idx === status.step;
           return `
-            <div class="step" style="color:${isCurrent ? status.color : (isActive ? "#FFFFFF" : "#94A3B8")};font-weight:${isCurrent ? "800" : "500"};">
+            <div class="step" style="color:${isCurrent ? status.color : isActive ? "#FFFFFF" : "#94A3B8"};font-weight:${isCurrent ? "800" : "500"};">
               <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
               <span>${name}</span>
             </div>
           `;
         }).join("");
 
-        const safePhone = escapeHtml(order.phone || "");
-        const telHref = String(order.phone || "").replace(/[^0-9+]/g, "");
-
-        let bannerHtml = "";
-        if (opts.bannerType === "cached-fallback") {
-          bannerHtml = `
-            <div class="source-banner banner-cached">
-              <div class="banner-text">
-                <span>💾</span>
-                <span>${escapeHtml(opts.bannerMessage || "تم عرض آخر بيانات محفوظة محلياً على جهازك.")}</span>
-              </div>
-              ${opts.canOverride ? `<button type="button" class="banner-action-btn" id="useLinkBtn">عرض بيانات هذا الرابط</button>` : ""}
-            </div>
-          `;
-        } else if (opts.bannerType === "fresh") {
-          bannerHtml = `
-            <div class="source-banner banner-fresh">
-              <div class="banner-text">
-                <span>✅</span>
-                <span>${escapeHtml(opts.bannerMessage || "تم تحديث البيانات وحفظها تلقائياً على جهازك للوصول السريع.")}</span>
-              </div>
-            </div>
-          `;
-        }
-
-        const savedRecords = getAllSavedRecords();
-        let switcherHtml = "";
-        if (savedRecords.length > 1) {
-          const chips = savedRecords.map(function (rec) {
-            const tok = String(rec.order.trackingToken || "");
-            const activeClass = tok === String(order.trackingToken || "") ? "active" : "";
-            return `<button type="button" class="saved-chip ${activeClass}" data-token="${escapeHtml(tok)}">${escapeHtml(tok)}</button>`;
-          }).join("");
-          switcherHtml = `
-            <section class="glass saved-switcher">
-              <div class="saved-switcher-title">الطلبات المحفوظة على هذا الجهاز (${savedRecords.length})</div>
-              <div class="saved-chips">${chips}</div>
-            </section>
-          `;
-        }
+        const safePhone = escapeHtml(row.phone || "");
+        const telHref = String(row.phone || "").replace(/[^0-9+]/g, "");
 
         document.getElementById("app").innerHTML = `
           <section class="glass hero">
             <div class="brand-badge">🔧</div>
             <h1>الرشيد للصيانة</h1>
-            <p class="subtitle">نظام التتبع المباشر لحالة الصيانة</p>
+            <p class="subtitle">رابط تتبع واحد ثابت يتحدث مباشرةً</p>
             <div class="token-row">
-              <span class="token-box">${escapeHtml(order.trackingToken || "-")}</span>
-              <span class="id-chip">ID #${escapeHtml(order.id != null ? order.id : "-")}</span>
+              <span class="token-box">${escapeHtml(row.tracking_token || "-")}</span>
             </div>
           </section>
 
-          ${bannerHtml}
-          ${switcherHtml}
+          <div class="live-banner">
+            <span>🟢</span>
+            <span>متصل مباشر — يعرض أحدث حالة للجهاز من قاعدة البيانات الآن</span>
+          </div>
 
           <section class="glass status-card">
             <div class="section-eyebrow">الحالة الحالية للجهاز</div>
@@ -902,41 +375,35 @@
               <div class="icon-box">👤</div>
               <div class="info-content">
                 <div class="info-label">اسم الزبون</div>
-                <div class="info-value">${escapeHtml(order.customerName || "غير محدد")}</div>
+                <div class="info-value">${escapeHtml(row.customer_name || "غير محدد")}</div>
               </div>
             </div>
-
             <div class="glass info-card" style="animation-delay:0.22s;">
               <div class="icon-box">📞</div>
               <div class="info-content">
                 <div class="info-label">رقم الهاتف</div>
-                <div class="info-value">
-                  ${telHref ? `<a class="phone-link" href="tel:${escapeHtml(telHref)}">${safePhone}</a>` : safePhone || "غير محدد"}
-                </div>
+                <div class="info-value">${telHref ? `<a class="phone-link" href="tel:${escapeHtml(telHref)}">${safePhone}</a>` : safePhone || "غير محدد"}</div>
               </div>
             </div>
-
             <div class="glass info-card" style="animation-delay:0.26s;">
               <div class="icon-box">📱</div>
               <div class="info-content">
                 <div class="info-label">الجهاز والموديل</div>
-                <div class="info-value">${escapeHtml(order.deviceModel || "غير محدد")}</div>
+                <div class="info-value">${escapeHtml(row.device_model || "غير محدد")}</div>
               </div>
             </div>
-
             <div class="glass info-card" style="animation-delay:0.30s;">
               <div class="icon-box">📅</div>
               <div class="info-content">
                 <div class="info-label">موعد التسليم المتوقع</div>
-                <div class="info-value" dir="ltr" style="text-align:right;">${escapeHtml(order.deliveryDate || "غير محدد")}</div>
+                <div class="info-value" dir="ltr" style="text-align:right;">${escapeHtml(row.delivery_date || "غير محدد")}</div>
               </div>
             </div>
-
             <div class="glass info-card span-full" style="animation-delay:0.34s;">
               <div class="icon-box">🛠️</div>
               <div class="info-content">
                 <div class="info-label">وصف العطل</div>
-                <div class="info-value">${escapeHtml(order.faultDescription || "لم يتم تسجيل وصف للعطل")}</div>
+                <div class="info-value">${escapeHtml(row.fault_description || "لم يتم تسجيل وصف للعطل")}</div>
               </div>
             </div>
           </section>
@@ -946,15 +413,15 @@
             <div class="finance-grid">
               <div class="money-box money-cost">
                 <div class="money-label">التكلفة الإجمالية</div>
-                <div class="money-value" style="color:var(--cost-blue);">${formatAmount(order.totalCost)}</div>
+                <div class="money-value" style="color:var(--cost-blue);">${formatAmount(row.total_cost)}</div>
               </div>
               <div class="money-box money-paid">
                 <div class="money-label">المبلغ المدفوع</div>
-                <div class="money-value" style="color:var(--paid-green);">${formatAmount(order.paidAmount)}</div>
+                <div class="money-value" style="color:var(--paid-green);">${formatAmount(row.paid_amount)}</div>
               </div>
               <div class="money-box money-remain">
                 <div class="money-label">المبلغ المتبقي</div>
-                <div class="money-value" style="color:var(--remain-red);">${formatAmount(order.remainingAmount)}</div>
+                <div class="money-value" style="color:var(--remain-red);">${formatAmount(row.remaining_amount)}</div>
               </div>
             </div>
           </section>
@@ -965,150 +432,57 @@
               <span>تحديث الحالة</span>
             </button>
             <div class="last-updated">
-              آخر تحديث محفوظ: <strong>${escapeHtml(formatTimestamp(opts.savedAt))}</strong>
+              آخر تحديث في المركز: <strong>${escapeHtml(formatTimestamp(row.updated_at))}</strong>
               <br />
-              للحصول على أحدث حالة من المركز، افتح أحدث رابط تتبع أو امسح رمز QR الجديد وسيتم تحديث الذاكرة تلقائياً.
+              احتفظ بهذا الرابط؛ يعرض دائماً أحدث حالة (حتى لو تم تعديل المرحلة للأمام أو للخلف).
             </div>
           </section>
 
-          <p class="footer-note">
-            شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُحفظ بيانات هذا الطلب محلياً على متصفحك فقط دون خادم خلفي.
-          </p>
+          <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong></p>
         `;
+        bindRefresh();
+      }
 
-        attachRefreshListener();
-
-        if (opts.canOverride && opts.incomingOrder) {
-          const useLinkBtn = document.getElementById("useLinkBtn");
-          if (useLinkBtn) {
-            useLinkBtn.addEventListener("click", function () {
-              const saved = saveOrderToStorage(opts.incomingOrder);
-              renderOrder(opts.incomingOrder, {
-                bannerType: "fresh",
-                bannerMessage: "تم اعتماد بيانات الرابط الحالي وتحديث النسخة المحفوظة.",
-                savedAt: saved ? saved.savedAt : new Date().toISOString()
-              });
-              showToast("تم عرض وحفظ بيانات الرابط الحالي");
-            });
-          }
-        }
-
-        const chips = document.querySelectorAll(".saved-chip");
-        chips.forEach(function (chip) {
-          chip.addEventListener("click", function () {
-            const token = chip.getAttribute("data-token");
-            const rec = loadOrderFromStorage(token);
-            if (rec) {
-              safeSetItem(LAST_TOKEN_KEY, token);
-              renderOrder(rec.order, {
-                bannerType: "cached-fallback",
-                bannerMessage: "عرض الطلب المحفوظ محلياً (" + token + ").",
-                savedAt: rec.savedAt
-              });
-            }
-          });
+      function bindRefresh() {
+        const btn = document.getElementById("refreshBtn");
+        if (!btn) return;
+        btn.addEventListener("click", async function () {
+          btn.disabled = true;
+          btn.classList.add("loading");
+          const ok = await loadTrackingPage(true);
+          if (ok) showToast("تم جلب أحدث حالة من المركز بنجاح");
         });
       }
 
-      function attachRefreshListener() {
-        const refreshBtn = document.getElementById("refreshBtn");
-        if (!refreshBtn) return;
-        refreshBtn.addEventListener("click", function () {
-          refreshBtn.classList.add("loading");
-          setTimeout(function () {
-            refreshBtn.classList.remove("loading");
-            const result = initPage(true);
-            if (result === "fresh") {
-              showToast("تم تحديث البيانات وحفظ أحدث حالة بنجاح");
-            } else if (result === "cached") {
-              showToast("أنت تشاهد أحدث حالة محفوظة محلياً على جهازك");
-            } else {
-              showToast("لا توجد بيانات محدثة متاحة حالياً");
-            }
-          }, 420);
-        });
-      }
-
-      function initPage(isManualRefresh) {
+      async function loadTrackingPage(isManual) {
         const params = new URLSearchParams(window.location.search);
-        const encodedData = params.get("data");
-        const tokenParam = params.get("token");
+        const token = (params.get("token") || "").trim();
 
-        if (encodedData && encodedData.trim().length > 0) {
-          try {
-            const decodedJson = decodeBase64UrlSafe(encodedData);
-            const incomingOrder = JSON.parse(decodedJson);
+        if (!token) {
+          renderError("رابط التتبع غير مكتمل", "لم يتم العثور على رمز التتبع (?token=...). يرجى مسح رمز QR الموجود على إيصال الصيانة مرة أخرى.", "");
+          return false;
+        }
+        if (!isConfigured()) {
+          renderError("إعدادات الربط السحابي غير مكتملة", "يرجى إضافة SUPABASE_URL و SUPABASE_ANON_KEY أعلى ملف index.html ثم إعادة رفع الصفحة.", token);
+          return false;
+        }
+        if (!isManual) renderLoading(token);
 
-            if (!isValidOrderObject(incomingOrder)) {
-              throw new Error("Invalid order object");
-            }
-
-            const token = String(incomingOrder.trackingToken || "").trim();
-            const existing = token ? loadOrderFromStorage(token) : null;
-            const incomingRank = getStatusMeta(incomingOrder.status).step;
-
-            // إذا كان هناك رابط أقدم من الحالة المحفوظة محلياً، نعرض أحدث حالة محفوظة مع خيار عرض بيانات الرابط
-            if (existing && typeof existing.statusRank === "number" && existing.statusRank > incomingRank) {
-              renderOrder(existing.order, {
-                bannerType: "cached-fallback",
-                bannerMessage: "هذا الرابط يحمل حالة أقدم — تم عرض أحدث حالة محفوظة على جهازك.",
-                savedAt: existing.savedAt,
-                canOverride: true,
-                incomingOrder: incomingOrder
-              });
-              return "cached";
-            }
-
-            // حفظ البيانات الجديدة وتحديث ذاكرة المتصفح باستخدام trackingToken كمفتاح
-            const savedRecord = saveOrderToStorage(incomingOrder);
-            const isUpgrade = !!(existing && incomingRank > (existing.statusRank || 0));
-
-            renderOrder(incomingOrder, {
-              bannerType: "fresh",
-              bannerMessage: isUpgrade
-                ? "تم تحديث حالة جهازك إلى مرحلة جديدة وحفظها تلقائياً على جهازك!"
-                : (isManualRefresh ? "تم التحقق من الرابط وتحديث البيانات المحفوظة." : "تم فك التشفير وحفظ بيانات الطلب تلقائياً على جهازك."),
-              savedAt: savedRecord ? savedRecord.savedAt : new Date().toISOString()
-            });
-            return "fresh";
-          } catch (err) {
-            // في حال فتح رابط قديم/تالف، نعرض آخر بيانات مخزنة محلياً بدلاً من رسالة خطأ
-            const fallback = loadLatestSavedRecord(tokenParam);
-            if (fallback) {
-              renderOrder(fallback.order, {
-                bannerType: "cached-fallback",
-                bannerMessage: "تعذر قراءة الرابط الحالي — تم عرض آخر بيانات محفوظة محلياً على جهازك.",
-                savedAt: fallback.savedAt
-              });
-              return "cached";
-            }
-            renderError(
-              "رابط التتبع تالف",
-              "تعذر فك تشفير بيانات الطلب ولا توجد نسخة محفوظة محلياً على هذا الجهاز. تأكد من فتح الرابط كاملاً أو اطلب رابطاً جديداً من الرشيد للصيانة."
-            );
-            return "error";
+        try {
+          const row = await fetchOrderByToken(token);
+          if (!row) {
+            renderError("لم يتم العثور على الطلب", "لا يوجد سجل مطابق لرمز التتبع الحالي بعد. يرجى التأكد من مزامنة الطلب من التطبيق أو مسح الكود مرة أخرى.", token);
+            return false;
           }
+          renderOrder(row);
+          return true;
+        } catch (err) {
+          renderError("تعذر الاتصال بالخادم", "يرجى التحقق من اتصالك بالإنترنت أو إعادة مسح رمز QR والمحاولة مرة أخرى.", token);
+          return false;
         }
-
-        // عند فتح الصفحة المحفوظة مباشرةً بدون ?data=...
-        const cachedRecord = loadLatestSavedRecord(tokenParam);
-        if (cachedRecord) {
-          renderOrder(cachedRecord.order, {
-            bannerType: "cached-fallback",
-            bannerMessage: "تم عرض آخر بيانات مخزنة محلياً على جهازك (بدون الحاجة لفتح الرابط مجدداً).",
-            savedAt: cachedRecord.savedAt
-          });
-          return "cached";
-        }
-
-        renderError(
-          "لا توجد بيانات طلب لعرضها",
-          "يرجى مسح رمز QR الموجود على الإيصال أو فتح رابط التتبع المرسل من مركز الرشيد للصيانة، وسيتم حفظ الطلب تلقائياً على جهازك."
-        );
-        return "error";
       }
 
-      initPage(false);
+      loadTrackingPage(false);
     })();
   </script>
 </body>
