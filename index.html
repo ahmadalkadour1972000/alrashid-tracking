@@ -136,20 +136,31 @@
           .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
 
+      // ✅ الدالة المصححة للتعامل مع تشفير Kotlin المزدوج (URL Encode + Base64 + UTF-8)
       function decodeBase64UrlSafe(input) {
-        let base64 = String(input || "")
-          .trim()
-          .replace(/ /g, "+")
-          .replace(/-/g, "+")
-          .replace(/_/g, "/")
-          .replace(/\s/g, "");
-        while (base64.length % 4 !== 0) base64 += "=";
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
+        try {
+          let base64 = String(input || "")
+            .trim()
+            .replace(/ /g, "+")
+            .replace(/-/g, "+")
+            .replace(/_/g, "/")
+            .replace(/\s/g, "");
+          
+          while (base64.length % 4 !== 0) base64 += "=";
+          
+          const binary = atob(base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          
+          // الخطوة الحاسمة: فك ترميز URL أولاً ثم تحويل البايتات إلى نص عربي سليم
+          const urlDecoded = decodeURIComponent(new TextDecoder("utf-8").decode(bytes));
+          return urlDecoded;
+        } catch (e) {
+          console.error("Decoding error:", e);
+          throw new Error("فشل في فك تشفير البيانات");
         }
-        return new TextDecoder("utf-8").decode(bytes);
       }
 
       function getStatusMeta(rawStatus) {
@@ -195,6 +206,7 @@
             <span>${name}</span>
           </div>`;
         }).join("");
+        
         const safePhone = escapeHtml(order.phone || "");
         const telHref = String(order.phone || "").replace(/[^0-9+]/g, "");
 
