@@ -4,10 +4,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <meta name="referrer" content="no-referrer" />
   <title>الرشيد للصيانة — تتبع حالة الجهاز</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,9 +22,9 @@
       --paid-green: #34D399;
       --remain-red: #F87171;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      font-family: 'Tajawal', system-ui, sans-serif;
       background: linear-gradient(135deg, #041935 0%, #0A254E 42%, #0F4C81 78%, #0A6E8C 100%);
       background-attachment: fixed;
       color: var(--text-main);
@@ -42,42 +40,27 @@
     .orb-1 { width: 300px; height: 300px; background: #0EA5E9; top: -90px; right: -80px; }
     .orb-2 { width: 320px; height: 320px; background: #10B981; bottom: -110px; left: -90px; opacity: 0.3; }
     .container { width: 100%; max-width: 720px; position: relative; z-index: 1; }
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translateY(24px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes slideUpFade { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
     .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      border-radius: 24px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 20px 44px -18px rgba(2, 12, 27, 0.58);
+      background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border); border-radius: 24px; padding: 20px;
+      margin-bottom: 16px; box-shadow: 0 20px 44px -18px rgba(2, 12, 27, 0.58);
       animation: slideUpFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .hero { text-align: center; padding: 28px 20px; background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); animation-delay: 0.04s; }
     .brand-badge {
       width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px;
       background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(16,185,129,0.22));
-      border: 1.5px solid rgba(255,255,255,0.32);
-      display: flex; align-items: center; justify-content: center; font-size: 32px;
-      box-shadow: 0 10px 24px -10px rgba(14,165,233,0.6);
+      border: 1.5px solid rgba(255,255,255,0.32); display: flex; align-items: center; justify-content: center;
+      font-size: 32px; box-shadow: 0 10px 24px -10px rgba(14,165,233,0.6);
     }
     .hero h1 { font-size: 28px; font-weight: 800; }
     .hero .subtitle { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
     .token-row { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
     .token-box {
       padding: 8px 16px; border-radius: 14px; background: rgba(4,25,53,0.62);
-      border: 1px solid rgba(56,189,248,0.45);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      border: 1px solid rgba(56,189,248,0.45); font-family: ui-monospace, monospace;
       font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #7DD3FC; direction: ltr;
-    }
-    .id-chip {
-      padding: 8px 14px; border-radius: 14px; background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.24);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; direction: ltr;
     }
     .status-card { text-align: center; animation-delay: 0.12s; }
     .section-eyebrow { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
@@ -90,10 +73,7 @@
     .step { width: 20%; text-align: center; font-size: 12px; color: var(--text-muted); }
     .step-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 7px; background: rgba(255,255,255,0.22); border: 3px solid #0A254E; }
     .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
-    @media (min-width: 600px) {
-      .cards-grid { grid-template-columns: repeat(2, 1fr); }
-      .span-full { grid-column: 1 / -1; }
-    }
+    @media (min-width: 600px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } .span-full { grid-column: 1 / -1; } }
     .info-card { margin-bottom: 0; display: flex; align-items: flex-start; gap: 14px; padding: 18px; transition: transform 0.25s ease, background 0.25s ease; }
     .info-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
     .icon-box {
@@ -104,8 +84,6 @@
     .info-content { min-width: 0; flex: 1; }
     .info-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 3px; }
     .info-value { font-size: 17px; font-weight: 700; color: var(--text-main); word-break: break-word; line-height: 1.5; }
-    .phone-link { color: #7DD3FC; text-decoration: none; direction: ltr; display: inline-block; }
-    .phone-link:hover { text-decoration: underline; }
     .finance-card { animation-delay: 0.38s; }
     .finance-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 520px) { .finance-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -120,6 +98,13 @@
     .error-card h2 { font-size: 22px; font-weight: 800; color: #FCA5A5; margin-bottom: 10px; }
     .error-card p { font-size: 15px; color: var(--text-muted); line-height: 1.8; }
     .footer-note { text-align: center; font-size: 12px; color: var(--text-muted); line-height: 1.7; margin-top: 6px; animation: slideUpFade 0.6s ease 0.45s both; }
+    .refresh-btn {
+      display: block; width: 100%; padding: 14px; margin-top: 16px;
+      background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.4);
+      border-radius: 16px; color: #7DD3FC; font-family: 'Tajawal', sans-serif;
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
+    }
+    .refresh-btn:active { transform: scale(0.98); background: rgba(56,189,248,0.3); }
   </style>
 </head>
 <body>
@@ -136,31 +121,15 @@
           .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
 
-      // ✅ الدالة المصححة للتعامل مع تشفير Kotlin المزدوج (URL Encode + Base64 + UTF-8)
       function decodeBase64UrlSafe(input) {
         try {
-          let base64 = String(input || "")
-            .trim()
-            .replace(/ /g, "+")
-            .replace(/-/g, "+")
-            .replace(/_/g, "/")
-            .replace(/\s/g, "");
-          
+          let base64 = String(input || "").trim().replace(/ /g, "+").replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "");
           while (base64.length % 4 !== 0) base64 += "=";
-          
           const binary = atob(base64);
           const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) {
-            bytes[i] = binary.charCodeAt(i);
-          }
-          
-          // الخطوة الحاسمة: فك ترميز URL أولاً ثم تحويل البايتات إلى نص عربي سليم
-          const urlDecoded = decodeURIComponent(new TextDecoder("utf-8").decode(bytes));
-          return urlDecoded;
-        } catch (e) {
-          console.error("Decoding error:", e);
-          throw new Error("فشل في فك تشفير البيانات");
-        }
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return decodeURIComponent(new TextDecoder("utf-8").decode(bytes));
+        } catch (e) { throw new Error("فشل فك التشفير"); }
       }
 
       function getStatusMeta(rawStatus) {
@@ -170,7 +139,6 @@
           case "READY":      return { label: "جاهز للتسليم", color: "#0EA5E9", step: 3 };
           case "REPAIRING":  return { label: "قيد الصيانة", color: "#F59E0B", step: 2 };
           case "INSPECTING": return { label: "تحت الفحص", color: "#818CF8", step: 1 };
-          case "RECEIVED":
           default:           return { label: "تم الاستلام", color: "#94A3B8", step: 0 };
         }
       }
@@ -182,16 +150,8 @@
 
       function renderError(title, message) {
         document.getElementById("app").innerHTML = `
-          <section class="glass hero">
-            <div class="brand-badge">🔧</div>
-            <h1>الرشيد للصيانة</h1>
-            <p class="subtitle">نظام التتبع المباشر لصيانة الهواتف واللابتوبات</p>
-          </section>
-          <section class="glass error-card">
-            <div class="error-icon">⚠️</div>
-            <h2>${escapeHtml(title)}</h2>
-            <p>${escapeHtml(message)}</p>
-          </section>`;
+          <section class="glass hero"><div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1><p class="subtitle">نظام التتبع المباشر</p></section>
+          <section class="glass error-card"><div class="error-icon">⚠️</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p></section>`;
       }
 
       function renderOrder(order) {
@@ -203,22 +163,14 @@
           const isCurrent = idx === status.step;
           return `<div class="step" style="color:${isCurrent ? status.color : (isActive ? "#FFFFFF" : "#94A3B8")};font-weight:${isCurrent ? "800" : "500"};">
             <div class="step-dot" style="background:${isActive ? status.color : "rgba(255,255,255,0.2)"};${isCurrent ? "transform:scale(1.2);box-shadow:0 0 0 5px " + status.color + "33;" : ""}"></div>
-            <span>${name}</span>
-          </div>`;
+            <span>${name}</span></div>`;
         }).join("");
-        
-        const safePhone = escapeHtml(order.phone || "");
-        const telHref = String(order.phone || "").replace(/[^0-9+]/g, "");
 
         document.getElementById("app").innerHTML = `
           <section class="glass hero">
-            <div class="brand-badge">🔧</div>
-            <h1>الرشيد للصيانة</h1>
+            <div class="brand-badge">🔧</div><h1>الرشيد للصيانة</h1>
             <p class="subtitle">نظام التتبع المباشر لحالة الصيانة</p>
-            <div class="token-row">
-              <span class="token-box">${escapeHtml(order.trackingToken || "-")}</span>
-              <span class="id-chip">ID #${escapeHtml(order.id != null ? order.id : "-")}</span>
-            </div>
+            <div class="token-row"><span class="token-box">${escapeHtml(order.trackingToken || "-")}</span></div>
           </section>
           <section class="glass status-card">
             <div class="section-eyebrow">الحالة الحالية للجهاز</div>
@@ -231,26 +183,9 @@
             </div>
           </section>
           <section class="cards-grid">
-            <div class="glass info-card" style="animation-delay:0.18s;">
-              <div class="icon-box">👤</div>
-              <div class="info-content"><div class="info-label">اسم الزبون</div><div class="info-value">${escapeHtml(order.customerName || "غير محدد")}</div></div>
-            </div>
-            <div class="glass info-card" style="animation-delay:0.22s;">
-              <div class="icon-box">📞</div>
-              <div class="info-content"><div class="info-label">رقم الهاتف</div><div class="info-value">${telHref ? `<a class="phone-link" href="tel:${escapeHtml(telHref)}">${safePhone}</a>` : safePhone || "غير محدد"}</div></div>
-            </div>
-            <div class="glass info-card" style="animation-delay:0.26s;">
-              <div class="icon-box">📱</div>
-              <div class="info-content"><div class="info-label">الجهاز والموديل</div><div class="info-value">${escapeHtml(order.deviceModel || "غير محدد")}</div></div>
-            </div>
-            <div class="glass info-card" style="animation-delay:0.30s;">
-              <div class="icon-box">📅</div>
-              <div class="info-content"><div class="info-label">موعد التسليم المتوقع</div><div class="info-value" dir="ltr" style="text-align:right;">${escapeHtml(order.deliveryDate || "غير محدد")}</div></div>
-            </div>
-            <div class="glass info-card span-full" style="animation-delay:0.34s;">
-              <div class="icon-box">🛠️</div>
-              <div class="info-content"><div class="info-label">وصف العطل</div><div class="info-value">${escapeHtml(order.faultDescription || "لم يتم تسجيل وصف للعطل")}</div></div>
-            </div>
+            <div class="glass info-card" style="animation-delay:0.18s;"><div class="icon-box">👤</div><div class="info-content"><div class="info-label">اسم الزبون</div><div class="info-value">${escapeHtml(order.customerName || "غير محدد")}</div></div></div>
+            <div class="glass info-card" style="animation-delay:0.22s;"><div class="icon-box">📱</div><div class="info-content"><div class="info-label">الجهاز والموديل</div><div class="info-value">${escapeHtml(order.deviceModel || "غير محدد")}</div></div></div>
+            <div class="glass info-card span-full" style="animation-delay:0.34s;"><div class="icon-box">🛠️</div><div class="info-content"><div class="info-label">وصف العطل</div><div class="info-value">${escapeHtml(order.faultDescription || "لم يتم تسجيل وصف للعطل")}</div></div></div>
           </section>
           <section class="glass finance-card">
             <div class="section-eyebrow" style="margin-bottom:14px;">الملخص المالي</div>
@@ -260,22 +195,49 @@
               <div class="money-box money-remain"><div class="money-label">المبلغ المتبقي</div><div class="money-value" style="color:var(--remain-red);">${formatAmount(order.remainingAmount)}</div></div>
             </div>
           </section>
-          <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من رابط التتبع بدون تخزين أي بيانات على المتصفح أو الخادم.</p>`;
+          <button class="refresh-btn" onclick="location.reload()">🔄 تحديث الحالة يدوياً</button>
+          <p class="footer-note">شكراً لثقتكم بمركز <strong>الرشيد للصيانة</strong> — تُعرض هذه الصفحة مباشرةً من رابط التتبع بدون تخزين أي بيانات على الخادم.</p>`;
       }
 
+      // ✅ المنطق الذكي: القراءة من الرابط ثم الحفظ المحلي والاسترجاع
       try {
         const params = new URLSearchParams(window.location.search);
         const encodedData = params.get("data");
-        if (!encodedData || encodedData.trim().length === 0) {
-          renderError("الرابط غير مكتمل", "عذراً، لم يتم العثور على بيانات الطلب في رابط التتبع. يرجى إعادة مسح رمز QR الموجود على الإيصال.");
+        let orderData = null;
+
+        // 1. محاولة قراءة البيانات الجديدة من الرابط
+        if (encodedData && encodedData.trim().length > 0) {
+          try {
+            const decodedJson = decodeBase64UrlSafe(encodedData);
+            orderData = JSON.parse(decodedJson);
+          } catch (e) { console.warn("Failed to decode URL data"); }
+        }
+
+        // 2. إذا فشل الرابط، استرجاع آخر بيانات محفوظة محلياً
+        if (!orderData || !orderData.trackingToken) {
+          const lastToken = localStorage.getItem('alrashid_last_token');
+          if (lastToken) {
+            const saved = localStorage.getItem('alrashid_order_' + lastToken);
+            if (saved) {
+              try { orderData = JSON.parse(saved); } catch(e) {}
+            }
+          }
+        }
+
+        // 3. التحقق النهائي والعرض
+        if (!orderData || typeof orderData !== "object" || !orderData.trackingToken) {
+          renderError("لا توجد بيانات", "يرجى مسح رمز QR الصحيح من الإيصال الأصلي.");
           return;
         }
-        const decodedJson = decodeBase64UrlSafe(encodedData);
-        const orderData = JSON.parse(decodedJson);
-        if (!orderData || typeof orderData !== "object") throw new Error("Invalid order object");
+
+        // 4. الحفظ الذكي: تحديث الذاكرة المحلية دائماً بأحدث بيانات
+        localStorage.setItem('alrashid_last_token', orderData.trackingToken);
+        localStorage.setItem('alrashid_order_' + orderData.trackingToken, JSON.stringify(orderData));
+
         renderOrder(orderData);
+
       } catch (err) {
-        renderError("رابط التتبع تالف", "تعذر فك تشفير بيانات الطلب. تأكد من فتح الرابط كاملاً دون تعديل أو اطلب رابطاً جديداً من الرشيد للصيانة.");
+        renderError("خطأ في النظام", "حدث خطأ غير متوقع. يرجى التواصل مع الإدارة.");
       }
     })();
   </script>
