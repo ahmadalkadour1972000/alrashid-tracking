@@ -4,50 +4,62 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تتبع حالة الجهاز - الرشيد للصيانة</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
-        h1 { color: #1a73e8; margin-bottom: 10px; }
-        .info { margin: 15px 0; font-size: 16px; color: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); width: 100%; max-width: 420px; text-align: center; border-top: 5px solid #1a73e8; }
+        h1 { color: #1a73e8; margin: 0 0 10px 0; font-size: 24px; }
+        .subtitle { color: #666; font-size: 14px; margin-bottom: 25px; }
+        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 15px; }
+        .info-row:last-child { border-bottom: none; }
         .label { font-weight: bold; color: #555; }
-        .status-badge { background: #e8f0fe; color: #1a73e8; padding: 5px 15px; border-radius: 20px; font-weight: bold; display: inline-block; margin-top: 10px; }
+        .value { color: #222; font-weight: 500; }
+        .status-badge { background: #e8f0fe; color: #1a73e8; padding: 6px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin-top: 20px; font-size: 14px; }
+        .error { color: #d93025; font-weight: bold; margin-top: 20px; }
     </style>
 </head>
 <body>
     <div class="card">
         <h1>الرشيد للصيانة</h1>
-        <p>مرحباً بك، إليك تفاصيل جهازك:</p>
-        <div id="content">جاري تحميل البيانات...</div>
+        <p class="subtitle">مرحباً بك، إليك تفاصيل جهازك:</p>
+        <div id="content"></div>
     </div>
 
     <script>
-        // دالة لفك التشفير وعرض البيانات
-        function getQueryParams() {
+        function decodeAndShow() {
             const params = new URLSearchParams(window.location.search);
-            const data = params.get('data');
-            if (data) {
-                try {
-                    // فك تشفير Base64 ثم تحويلها من JSON
-                    const decodedData = JSON.parse(atob(decodeURIComponent(data)));
-                    
-                    let html = `
-                        <div class="info"><span class="label">الزبون:</span> ${decodedData.name}</div>
-                        <div class="info"><span class="label">الجهاز:</span> ${decodedData.device}</div>
-                        <div class="info"><span class="label">العطل:</span> ${decodedData.fault}</div>
-                        <div class="info"><span class="label">التكلفة:</span> ${decodedData.cost} ليرة</div>
-                        <div class="info"><span class="label">المتبقي:</span> ${decodedData.remaining} ليرة</div>
-                        <div class="status-badge">${decodedData.status}</div>
-                    `;
-                    document.getElementById('content').innerHTML = html;
-                } catch (e) {
-                    document.getElementById('content').innerHTML = "<p style='color:red'>الرابط غير صالح أو تالف.</p>";
-                }
-            } else {
-                document.getElementById('content').innerHTML = "<p>لا توجد بيانات للعرض.</p>";
+            const dataParam = params.get('data');
+            const contentDiv = document.getElementById('content');
+
+            if (!dataParam) {
+                contentDiv.innerHTML = '<p class="error">⚠️ لا توجد بيانات للعرض.<br>تأكد من مسح الكود بشكل صحيح.</p>';
+                return;
+            }
+
+            try {
+                // فك التشفير: Base64 -> String -> JSON
+                // ملاحظة: نستخدم decodeURIComponent来处理特殊字符
+                const jsonString = decodeURIComponent(atob(dataParam));
+                const order = JSON.parse(jsonString);
+
+                // عرض البيانات بشكل آمن (مع قيم افتراضية以防万一)
+                contentDiv.innerHTML = `
+                    <div class="info-row"><span class="label">الزبون:</span><span class="value">${order.customerName || order.name || 'غير محدد'}</span></div>
+                    <div class="info-row"><span class="label">الجهاز:</span><span class="value">${order.deviceModel || order.device || 'غير محدد'}</span></div>
+                    <div class="info-row"><span class="label">العطل:</span><span class="value">${order.faultDescription || order.fault || 'غير محدد'}</span></div>
+                    <div class="info-row"><span class="label">التكلفة:</span><span class="value">${order.totalCost || order.cost || 0} ليرة</span></div>
+                    <div class="info-row"><span class="label">المتبقي:</span><span class="value">${order.remainingAmount || order.remaining || 0} ليرة</span></div>
+                    <div class="status-badge">${order.status || 'قيد المعالجة'}</div>
+                `;
+            } catch (e) {
+                console.error(e);
+                contentDiv.innerHTML = '<p class="error">⚠️ حدث خطأ في قراءة البيانات.<br>الرابط قد يكون تالفاً.</p>';
             }
         }
-        getQueryParams();
+        
+        // تشغيل الدالة عند تحميل الصفحة
+        window.onload = decodeAndShow;
     </script>
 </body>
 </html>
